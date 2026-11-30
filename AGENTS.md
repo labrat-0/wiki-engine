@@ -19,7 +19,7 @@ The same files serve two audiences, so write for both:
 - Every image gets descriptive alt text so agents (and screen readers) know what it shows.
 
 ## Mandatory Asset Preservation (No Lost Images/Videos)
-When ingesting any raw .md file:
+When ingesting any source file:
 1. Scan for all asset references (png, jpg, mp4, ps1, pdf, etc.)
 2. Preserve 100% of asset links in generated wiki/output pages
 3. Use Obsidian-compatible relative paths to raw/ assets: e.g., `![Azure Arch](../raw/azure-arch.png)` (from a page directly in `wiki/`) or `![[azure-arch.png]]` if asset is in same folder
@@ -28,7 +28,7 @@ When ingesting any raw .md file:
 
 ## Ingest (Compilation) Workflow
 1. Read this schema (AGENTS.md) first
-2. Read the entire raw .md file completely and identify key takeaways
+2. Read the entire source completely and identify key takeaways. Sources can be Markdown, text, PDF, Word, PowerPoint, Excel, HTML, CSV or JSON. When `wiki.py` has extracted the text to `.wiki-cache/extracted/`, read that file but cite the original in `raw/`
 3. Extract key information: entities, concepts, facts, claims, and relationships
 4. Create or update markdown files in `wiki/`:
    - Use lowercase, hyphenated filenames (e.g., `machine-learning.md`, `azure-arc.md`)

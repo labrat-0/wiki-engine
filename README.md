@@ -1,154 +1,210 @@
 <div align="center">
 
-<a href="https://ratlabs.tech"><img src="https://raw.githubusercontent.com/labrat-0/wiki-engine/main/.github/ratlabs-banner.svg?v=202611291802" alt="RatLabs · Wiki Engine" width="100%"></a>
+<a href="https://github.com/labrat-0/wiki-engine"><img src=".github/hero.svg?v=202611291814" alt="Wiki Engine: drop in documents, get a wiki your team and your AI both use" width="100%"></a>
 
-![agents](https://img.shields.io/badge/agents-claude_%C2%B7_codex_%C2%B7_opencode_%C2%B7_copilot_%C2%B7_grok-24283b?style=for-the-badge&labelColor=1a1b26&color=24283b)
-![viewer](https://img.shields.io/badge/viewer-obsidian_%C2%B7_notion_%C2%B7_sharepoint-24283b?style=for-the-badge&labelColor=1a1b26&color=24283b&logo=obsidian&logoColor=bb9af7)
-![license](https://img.shields.io/badge/license-MIT-24283b?style=for-the-badge&labelColor=1a1b26&color=24283b)
-[![ratlabs](https://img.shields.io/badge/ratlabs-lab-24283b?style=for-the-badge&labelColor=1a1b26&color=24283b)](https://ratlabs.tech)
+**Your team's knowledge, organized automatically.**<br>
+Drop documents into a folder. An AI agent turns them into a clean, linked wiki that people can browse and agents can answer from.
+
+[Get started](#get-started-in-5-minutes) · [Obsidian](#read-it-in-obsidian) · [Notion](#read-it-in-notion) · [SharePoint](#share-it-on-sharepoint) · [Ask questions](#ask-questions)
 
 </div>
 
-A knowledge base that any team can feed and any agent can maintain. Drop documents into `raw/`,
-and an agent compiles them into a cross-linked wiki, answers questions with citations, and keeps the
-whole thing clean with scheduled lint runs. Every rule lives in one file, [`AGENTS.md`](AGENTS.md),
-so you can swap the model or the agent at any time and the wiki keeps working.
+## Why teams use it
 
-Use it locally as an Obsidian vault, export it to Notion, or keep the folder in a SharePoint document
-library so a whole department shares one wiki.
+Every team has the same problem: the answers exist, but they're buried in PDFs, slide decks, spreadsheets and old docs nobody can find. Wiki Engine fixes that without a new platform to buy or learn.
 
-## Two ways to use it
+- **It builds itself.** Drop a file into `raw/` and the wiki updates within a minute. No copying, no formatting, no tagging.
+- **People and AI use the same wiki.** Staff browse it like any wiki. Agents answer questions from it and cite the page they used.
+- **Works with the AI you already have.** Claude, Codex, GitHub Copilot, OpenCode, Grok, or your own. Switch any time; the wiki stays.
+- **It cleans itself up.** A scheduled check finds broken links, orphan pages, gaps and contradictions before they pile up.
+- **Your files stay yours.** Everything is plain Markdown in a folder you control: on your laptop, a file share or SharePoint. No database, no server, no lock-in.
+- **Nothing gets lost.** Originals are never edited. Images and attachments stay linked and show up in the page.
 
-| For people | For agents |
+<a href="#how-it-works"><img src=".github/flow.svg?v=202611291814" alt="How it works: drop files in raw, the agent builds the wiki, people read it and agents answer from it" width="100%"></a>
+
+## Get started in 5 minutes
+
+**You need:** Python 3.8 or newer, and one AI agent installed on your computer:
+[Claude Code](https://claude.com/product/claude-code), [Codex](https://developers.openai.com/codex/cli),
+[GitHub Copilot CLI](https://github.com/features/copilot/cli), [OpenCode](https://opencode.ai) or Grok CLI.
+
+### 1. Download it
+
+Click the green **Code** button above → **Download ZIP**, and unzip it where you want the wiki to live.
+Or, if you use Git:
+
+```bash
+git clone https://github.com/labrat-0/wiki-engine.git
+```
+
+### 2. Open a terminal in the `wiki-engine` folder
+
+This matters: **always start in the `wiki-engine` folder**, the one that contains `AGENTS.md`. That file is how every agent knows the rules, so this is where the agent has to start.
+
+| Windows | macOS | Linux |
+|---|---|---|
+| Open the folder in File Explorer, right-click an empty spot → **Open in Terminal** | Right-click the folder in Finder → **New Terminal at Folder** | Right-click the folder → **Open in Terminal** |
+
+Check you're in the right place:
+
+```bash
+python3 wiki.py doctor      # Windows: py wiki.py doctor
+```
+
+It shows each folder, the agents it found, and which one it will use.
+
+### 3. Start the engine
+
+```bash
+python3 wiki.py             # Windows: py wiki.py
+```
+
+Or double-click **`start.bat`** (Windows), **`start.command`** (macOS) or **`start.sh`** (Linux).
+Leave it running. It watches `raw/` and builds the wiki as files arrive.
+
+### 4. Drop in your documents
+
+Copy files into the `raw/` folder. Put images and attachments in `raw/assets/`. That's it.
+A sample file is already there, so you'll see your first wiki pages in about a minute.
+
+## What you can drop in
+
+| Type | Files | How it's read |
+|---|---|---|
+| Documents | `.md` `.txt` `.rtf` `.html` | Read directly |
+| Word | `.docx` | Text is extracted automatically |
+| PowerPoint | `.pptx` | Text is extracted slide by slide |
+| Excel | `.xlsx` `.csv` | Sheets become tables |
+| PDF | `.pdf` | Text is extracted (with `pdftotext` if installed), or read by the agent |
+| Data | `.json` | Read directly |
+| Images, video, other files | anything in `raw/assets/` | Kept and linked from the pages that mention them |
+
+Originals are never changed. Extracted text goes to a hidden `.wiki-cache/` folder, and pages always cite the original file.
+
+## Read it in Obsidian
+
+[Obsidian](https://obsidian.md) is free and gives you the best view: clickable links, backlinks and a graph of how everything connects.
+
+1. Open Obsidian → **Open folder as vault** → choose the **`wiki-engine`** folder (the whole folder, so images in `raw/assets/` show up).
+2. **Settings → Files and links** → turn on **Use [[Wikilinks]]**, and set **Default location for new attachments** to `raw/assets`.
+3. Open **`wiki/index.md`** to start browsing, or press **Ctrl/Cmd + G** for the graph view.
+
+## Read it in Notion
+
+Notion doesn't understand Obsidian-style `[[links]]`, so the engine exports a Notion-ready copy:
+
+```bash
+python3 wiki.py export
+```
+
+1. This creates `export/wiki-<date>.zip` with every page and image.
+2. In Notion, open **Import** (in the sidebar, or under **Settings**) → **Text & Markdown** → choose the zip.
+3. Your pages arrive with working links and images. Re-export whenever the wiki changes; keep editing in `wiki/`.
+
+## Share it on SharePoint
+
+1. Put the `wiki-engine` folder in a SharePoint document library and click **Sync** to sync it with OneDrive.
+2. Run the engine from the synced folder on one computer (the maintainer's, or an always-on machine).
+3. Anyone can add files to `raw/` from SharePoint, Teams or File Explorer. The engine waits until a file has finished syncing before reading it.
+4. Everyone reads `wiki/` in SharePoint, in Obsidian on the synced folder, or by asking an agent.
+
+## Ask questions
+
+Open your agent **in the `wiki-engine` folder** and ask in plain words:
+
+```bash
+cd wiki-engine
+claude                      # or: codex, opencode, copilot, grok
+> /query How do we set up a new hire's laptop?
+```
+
+The agent finds the right pages through `wiki/index.md`, answers with links to its sources, and saves the answer to `outputs/` so it isn't lost in chat history.
+
+<a href="#ask-questions"><img src=".github/works-with.svg?v=202611291814" alt="Read it in Obsidian, Notion, SharePoint or GitHub. Run it with Claude Code, Codex, GitHub Copilot, OpenCode or Grok" width="100%"></a>
+
+## Commands
+
+**Engine** (run in the `wiki-engine` folder):
+
+| Command | What it does |
 |---|---|
-| Browse `wiki/` like a normal wiki: summaries first, headings, cross-links and images shown inline. | Ask a question and the agent finds the right pages through `index.md`, answers with citations, and saves the answer to `outputs/`. |
-| Read it in Obsidian (graph view, backlinks), Notion, SharePoint or GitHub. | Works with any agent: Claude Code, Codex, OpenCode, Copilot, Grok, or your own. |
-| Images live in `raw/assets/` and display in the page as standard Markdown. | Images carry alt text, so agents know what each one shows. |
+| `python3 wiki.py` | Watch `raw/` and build the wiki as files arrive (same as `watch`) |
+| `python3 wiki.py ingest` | Process everything waiting, once, then stop |
+| `python3 wiki.py lint` | Health check now (the watcher also runs it weekly) |
+| `python3 wiki.py export` | Notion-ready copy with images |
+| `python3 wiki.py status` | Which agent, what's waiting, when it last checked |
+| `python3 wiki.py doctor` | Check the setup |
+
+**Inside your agent** (built-in commands for Claude Code, OpenCode and Copilot in VS Code; with any other agent, just ask in words):
+
+| Command | What it does |
+|---|---|
+| `/ingest raw/<file>` | Turn one file into wiki pages |
+| `/query <question>` | Answer from the wiki, with sources |
+| `/lint` | Full audit, including contradictions and duplicates |
+| `/raw` | List files and show which are still waiting |
+| `/export` | Notion-ready copy |
+| `/help-wiki` | Commands and stats |
+
+## Keeps itself healthy
+
+Once a week (and after any `lint`), the engine checks for broken links, broken images, orphan pages, pages missing from the index, and files that were never processed. Then your agent reviews the wiki for contradictions, outdated claims and duplicate pages, and writes its findings to `wiki/log.md`.
+
+The scheduled review **only reports and recommends**. It never deletes pages or rewrites content on its own.
+
+The same check runs on GitHub on every push and every Monday (`.github/workflows/wiki-lint.yml`).
+
+## Settings
+
+All optional. Set them as environment variables before starting the engine.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `WIKI_AGENT` | first one found | Pick the agent: `claude`, `codex`, `opencode`, `copilot`, `grok` |
+| `WIKI_AGENT_CMD` | | Use any other agent CLI, e.g. `"my-agent --prompt"` |
+| `WIKI_POLL_SECONDS` | `10` | How often to check `raw/` for new files |
+| `WIKI_LINT_DAYS` | `7` | Days between scheduled health checks |
+
+## Privacy
+
+Wiki Engine is a folder and a Python script. It doesn't send data anywhere by itself and has no account or telemetry. When it hands a file to your AI agent, that agent's own terms apply. For sensitive material, use an agent your organization has approved, or a local model through OpenCode.
+
+## FAQ
+
+**Do I need to know how to code?** No. You copy files into a folder and read the result. The only command most people ever run is `python3 wiki.py`.
+
+**What does it cost?** The engine is free and open source (MIT). Your AI agent is billed by its provider as usual.
+
+**Can I edit the wiki by hand?** Yes. Pages are plain Markdown. The agent merges new information into existing pages instead of overwriting them.
+
+**What if two documents disagree?** The page notes both positions and cites each source, and the health check flags the contradiction.
 
 ## How it works
 
 | Folder | What lives there | Who writes it |
 |---|---|---|
-| `raw/` | Source documents: notes, articles, exports, images, videos, scripts | You. Append-only; agents never edit it. |
-| `wiki/` | Structured, cross-linked pages with frontmatter, plus `index.md` and `log.md` | The agent |
-| `outputs/` | Saved answers, reports and lint audits, so nothing is lost in chat history | The agent |
-
-1. **Ingest.** The agent reads a source in full, pulls out entities, concepts and facts, then creates or merges
-   wiki pages, links them with `[[wikilinks]]`, keeps every image and file link, and updates the index and log.
-2. **Query.** The agent finds the relevant pages through `index.md`, answers with citations, and saves the answer
-   to `outputs/`. Good answers can be filed back into the wiki.
-3. **Lint.** A check for broken links, orphan pages, missing index entries, unprocessed sources, contradictions,
-   stale claims and duplicate pages. It runs on demand or on a schedule.
-
-## Commands
-
-The same six commands ship for each agent: `.claude/commands` (Claude Code), `.opencode/command` (OpenCode)
-and `.github/prompts` (Copilot). Codex, Grok and other agents read `AGENTS.md` directly, so you can ask for the same thing in plain words.
-
-| Command | What it does |
-|---|---|
-| `/ingest raw/<file>` | Compile a source into wiki pages |
-| `/query <question>` | Answer from the wiki, with citations, saved to `outputs/` |
-| `/lint` | Full audit: mechanical checks plus contradictions, gaps and duplication |
-| `/raw [pattern]` | List sources and show which ones are not ingested yet |
-| `/export` | Plain-Markdown copy with images, ready to import into Notion |
-| `/help-wiki` | Commands and current stats |
-
-## Quick start
-
-```bash
-git clone https://github.com/labrat-0/wiki-engine && cd wiki-engine
-# try it with the sample source
-claude          # or: codex, opencode, grok, or Copilot in VS Code
-> /ingest raw/example-welcome.md
-> /query What does the scheduled lint check?
-```
-
-Then open the folder as a vault in Obsidian and turn on Graph View to see the links.
-
-## Any model, any agent
-
-Nothing in the engine is tied to one vendor. The schema is plain Markdown and the checks are plain Python.
-
-| Agent | How it picks up the rules |
-|---|---|
-| Claude Code | `CLAUDE.md` points to `AGENTS.md`; commands in `.claude/commands` |
-| OpenCode | Reads `AGENTS.md`; commands in `.opencode/command`; use any model OpenCode supports, local ones included |
-| Codex | Reads `AGENTS.md` |
-| GitHub Copilot | `.github/copilot-instructions.md` plus prompt files in `.github/prompts` |
-| Grok CLI or anything else | Point it at `AGENTS.md` |
-
-## Scheduled lint
-
-`scripts/wikilint.py` needs no model and no dependencies. It checks broken wikilinks, broken image and file links,
-orphan pages, pages missing from the index, pages without frontmatter, and sources in `raw/` that were never ingested.
-
-```bash
-python3 scripts/wikilint.py                   # print the report
-scripts/scheduled-lint.sh                     # save it to outputs/ and log it
-AGENT=claude scripts/scheduled-lint.sh        # then a full agent audit (also: codex, opencode, grok, custom)
-```
-
-Put it on a timer so upkeep happens without anyone asking:
-
-```cron
-# every Monday at 07:00
-0 7 * * 1  cd /path/to/wiki-engine && AGENT=claude scripts/scheduled-lint.sh
-```
-
-The GitHub Action in `.github/workflows/wiki-lint.yml` runs the mechanical lint on every push to `wiki/` or `raw/`
-and every Monday. Scheduled agent runs only report and recommend; they never delete pages or rewrite content on their own.
-
-## SharePoint
-
-1. Put the `wiki-engine` folder in a SharePoint document library and sync it with OneDrive.
-2. People add sources to `raw/` from SharePoint, Teams or File Explorer.
-3. Whoever maintains the wiki runs ingest and lint from the synced folder (or on a schedule).
-4. Everyone reads `wiki/` in SharePoint, in Obsidian on the synced folder, or through an agent pointed at the library.
-
-## Notion
-
-Obsidian reads `[[wikilinks]]`; Notion does not. The export script makes a plain-Markdown copy that any reader can open:
-
-```bash
-python3 scripts/export.py     # export/<date>/ with assets/, plus export/wiki-<date>.zip
-```
-
-In Notion, go to Settings → Import → Text & Markdown and pick the zip. Pages and images come in together.
-Keep editing in `wiki/` and re-export when it changes.
-
-## Images and assets
-
-Put images, videos, PDFs and scripts in `raw/assets/`. Agents link them from wiki pages as standard Markdown,
-`![Network diagram](../raw/assets/network-diagram.png)`, so they show up inline in Obsidian, GitHub, SharePoint
-and (after export) Notion. The lint flags any link that points to a missing file.
-
-## Obsidian setup
-
-1. Open this folder as a vault.
-2. Settings → Files and links: turn on Wikilinks.
-3. Set the attachment folder to `raw/assets/` (optional).
-4. Use Graph View to see how pages connect.
-
-## Layout
+| `raw/` | Your source files, plus `raw/assets/` for images and attachments | You. Never edited by the engine. |
+| `wiki/` | Linked pages with summaries, plus `index.md` and `log.md` | The agent |
+| `outputs/` | Saved answers, reports and health checks | The agent |
+| `AGENTS.md` | The rules every agent follows | Edit it to change how your wiki is written |
 
 ```
 wiki-engine/
-├── raw/                 sources (append-only) + raw/assets/ for images and files
-├── wiki/                agent-written pages, index.md, log.md
-├── outputs/             saved answers, reports, lint audits
-├── scripts/             wikilint.py (no model), scheduled-lint.sh, export.py (Notion and plain Markdown)
-├── .claude/commands/    Claude Code commands
-├── .opencode/command/   OpenCode commands
-├── .github/             Copilot instructions + prompts, lint workflow
-├── AGENTS.md            the schema: every rule, for every agent
+├── raw/                 your files (append-only) + raw/assets/
+├── wiki/                the wiki: pages, index.md, log.md
+├── outputs/             answers, reports, health checks
+├── wiki.py              the engine: watch, ingest, lint, export, status, doctor
+├── start.bat / .command / .sh   double-click to start
+├── scripts/             wikilint.py (health check), export.py (Notion), scheduled-lint.sh (cron)
+├── .claude/ .opencode/ .github/prompts/   commands for each agent
+├── AGENTS.md            the rules, for every agent
 └── CLAUDE.md            points Claude Code to AGENTS.md
 ```
 
 <div align="center">
 
-<a href="https://github.com/labrat-0"><img src="https://raw.githubusercontent.com/labrat-0/wiki-engine/main/.github/ratlabs-footer.svg?v=202611291802" alt="Look well into thyself; there is a source of strength which will always spring up if thou wilt always look. Marcus Aurelius" width="100%"></a>
+<a href="https://github.com/labrat-0"><img src=".github/ratlabs-footer.svg?v=202611291814" alt="Look well into thyself; there is a source of strength which will always spring up if thou wilt always look. Marcus Aurelius" width="100%"></a>
 
-<sub>Built by <a href="https://github.com/labrat-0">Mick Donahue</a> at <a href="https://ratlabs.tech">RatLabs</a> · <a href="https://mickdonahue.io">write-ups</a></sub>
+<sub>Built by <a href="https://github.com/labrat-0">Mick Donahue</a> at <a href="https://ratlabs.tech">RatLabs</a> · <a href="https://mickdonahue.io">write-ups</a> · MIT License</sub>
 
 </div>

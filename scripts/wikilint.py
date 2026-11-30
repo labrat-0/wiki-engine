@@ -70,7 +70,8 @@ def main():
     content = [k for k in P if k not in SPECIAL]
     orphans = sorted(k for k in content if inbound[k] == 0)
     unindexed = sorted(k for k in content if f"({os.path.basename(P[k]).lower()})" not in index and f"[[{k}]]" not in index)
-    sources = [r for r in raws if r.lower().endswith(".md")]
+    exts = (".md", ".markdown", ".txt", ".pdf", ".docx", ".html", ".htm", ".csv", ".json", ".rtf", ".pptx", ".xlsx")
+    sources = [r for r in raws if r.lower().endswith(exts) and not r.replace("\\", "/").startswith("assets/")]
     pending = sorted(r for r in sources if os.path.splitext(os.path.basename(r))[0].lower() not in log and os.path.basename(r).lower() not in log)
 
     today = datetime.date.today().isoformat()
