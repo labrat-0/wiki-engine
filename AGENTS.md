@@ -1,0 +1,188 @@
+# Wiki Maintenance Schema
+
+This schema defines how any agent (human, LLM, or hybrid workflow) should build and maintain a persistent knowledge base from raw source documents in `raw/`, optimized for viewing in Obsidian.
+
+## Directory Structure (3-Folder Architecture)
+- `raw/`: Source of truth, append-only. Never modify files here. All source .md files + assets (images, videos, scripts) live here.
+- `wiki/`: Agent-authored structured pages. Cross-linked markdown files viewed in Obsidian.
+- `outputs/`: Persistent query responses, reports, analysis. Not lost in chat history.
+
+## Mandatory Asset Preservation (No Lost Images/Videos)
+When ingesting any raw .md file:
+1. Scan for all asset references (png, jpg, mp4, ps1, pdf, etc.)
+2. Preserve 100% of asset links in generated wiki/output pages
+3. Use Obsidian-compatible relative paths to raw/ assets: e.g., `![Azure Arch](../raw/azure-arch.png)` (from a page directly in `wiki/`) or `![[azure-arch.png]]` if asset is in same folder
+4. Never omit asset references, even if the asset cannot be immediately processed
+5. Verify all asset links are valid before finishing ingest
+
+## Ingest (Compilation) Workflow
+1. Read this schema (AGENTS.md) first
+2. Read the entire raw .md file completely and identify key takeaways
+3. Extract key information: entities, concepts, facts, claims, and relationships
+4. Create or update markdown files in `wiki/`:
+   - Use lowercase, hyphenated filenames (e.g., `machine-learning.md`, `azure-arc.md`)
+   - Add YAML frontmatter with metadata (tags, date ingested, source)
+   - Start new pages with a brief summary/definition
+   - Include [[wikilinks]] to related pages (Obsidian-compatible)
+5. Update existing pages when new information relates:
+   - Merge new information into existing pages
+   - Note contradictions or updates from newer sources
+   - Add cross-references to related pages
+   - NEVER overwrite entire files — update only relevant sections
+6. Update `wiki/index.md` with new entries (1 line per page: `[Title](filename.md) - summary`)
+7. Append to `wiki/log.md`: `## [YYYY-MM-DD] ingest | Source Name`
+
+## Wikilink Formatting (Obsidian-Compatible)
+- Use `[[page-name]]` syntax for internal links
+- Links should be lowercase, hyphenated
+- Example: `See [[machine-learning]] for more details.`
+- Avoid duplication: link to existing pages instead of recreating content
+
+## Avoiding Duplication
+- Search existing wiki before creating new pages
+- Merge similar topics into existing pages when appropriate
+- Use "See also" sections to link related pages
+- If a concept spans multiple pages, create one canonical page and link to it
+
+## Prefer Merging Knowledge
+- Synthesize information from multiple sources
+- When sources contradict, note both positions with sources cited
+- Build synthesis pages that combine entity + concept knowledge
+- Keep the wiki compounding — each ingest makes it richer
+
+## Lint Workflow (Periodic, run after 5-10 ingests)
+The agent should systematically review the wiki to maintain quality and coherence:
+1. Read all wiki pages
+2. Check for contradictions, stale claims, missing cross-links
+3. Flag orphan pages (no inbound links from other pages)
+4. Identify broken wikilinks (references to pages that don't exist)
+5. Identify gaps: topics that appear multiple times in raw/ but have no dedicated wiki page
+6. Flag content duplication across multiple pages
+7. Recommend consolidation, deletion, or creation of missing pages
+8. Append results to `wiki/log.md` with findings and recommendations
+
+## Query Workflow
+The agent should synthesize answers from existing wiki knowledge:
+1. Read `wiki/index.md` to identify relevant pages for the query
+2. Read relevant wiki pages and synthesize an answer
+3. Cite sources and reference [[wikilinks]] when appropriate
+4. Save comprehensive answers to `outputs/YYYY-MM-DD-query-slug.md`
+5. Optionally suggest filing valuable answers back to `wiki/` as new pages or updates to existing pages
+
+## Scheduled Lint (Upkeep)
+Lint also runs on a schedule, so the wiki stays clean without anyone remembering to ask:
+1. `scripts/wikilint.py` runs first. It needs no model and checks the mechanical rules: broken wikilinks, orphan pages, pages missing from `wiki/index.md`, missing frontmatter, broken asset links, and `raw/` files that were never ingested.
+2. `scripts/scheduled-lint.sh` then hands the report to the agent of your choice, which runs the full Lint Workflow above (contradictions, stale claims, gaps, duplication).
+3. Results are appended to `wiki/log.md` as `## [YYYY-MM-DD] lint | scheduled`.
+An agent running a scheduled lint must only report and recommend. It must not delete pages or rewrite content without a person approving it.
+
+## File Naming Convention
+- All lowercase
+- Hyphenated (no spaces)
+- Meaningful names: `neural-networks.md`, `transformer-architecture.md`
+- Match the concept/entity name in the content
+
+## Obsidian Configuration Tips
+- Set Obsidian vault to this `wiki-engine/` folder root
+- Enable "Wikilinks" and "Use [[Wikilinks]]" in Obsidian settings
+- Use Graph View to see cross-link structure
+- Set attachment folder path to `raw/assets/` (or keep assets in same raw/ subfolder as source)
+
+## Custom Slash Commands for Wiki Maintenance
+
+When using Copilot CLI or other agents with this wiki, the following custom commands are available to streamline workflows:
+
+### `/ingest <filename>`
+**Purpose**: Process and ingest a source document from `raw/` into the wiki structure.
+
+**Usage**: `/ingest raw/MyDocument.md`
+
+**What it does**:
+1. Reads the entire source file from `raw/`
+2. Extracts key entities, concepts, facts, and relationships
+3. Creates or updates markdown pages in `wiki/` following the schema
+4. Preserves all asset links (images, videos, scripts)
+5. Updates `wiki/index.md` with new entries
+6. Appends an entry to `wiki/log.md` with timestamp and source name
+7. Discusses key takeaways with the user
+
+**Agent behavior**: Follow the Ingest Workflow (step-by-step above) to completion.
+
+---
+
+### `/lint`
+**Purpose**: Audit the entire wiki for quality, coherence, and completeness.
+
+**Usage**: `/lint`
+
+**What it does**:
+1. Reads all wiki pages in `wiki/`
+2. Identifies and flags:
+   - Orphan pages (no inbound wikilinks from other pages)
+   - Broken wikilinks (references to pages that don't exist)
+   - Content duplication across multiple pages
+   - Contradictions or stale claims
+   - Missing cross-links and relationships
+   - Gaps: topics appearing multiple times in raw/ with no dedicated wiki page
+3. Generates a comprehensive audit report
+4. Appends findings and recommendations to `wiki/log.md`
+5. Summarizes results for the user
+
+**Agent behavior**: Follow the Lint Workflow (systematic review with findings and recommendations).
+
+---
+
+### `/raw`
+**Purpose**: Explore and list contents of the `raw/` directory.
+
+**Usage**: `/raw` or `/raw <pattern>` (e.g., `/raw *.md`)
+
+**What it does**:
+1. Lists all files in `raw/` and subdirectories
+2. Shows file sizes and types (markdown, images, videos, scripts, etc.)
+3. Identifies unprocessed source files (not yet ingested)
+4. Optionally filters by file pattern (glob syntax)
+5. Reports on asset inventory (images, videos, scripts)
+
+**Agent behavior**: Scan and report on raw materials without modification.
+
+---
+
+### `/query <question>`
+**Purpose**: Synthesize an answer from existing wiki knowledge.
+
+**Usage**: `/query How do I reset MFA on a contractor account?`
+
+**What it does**:
+1. Reads `wiki/index.md` to identify relevant pages
+2. Reads relevant wiki pages and synthesizes a comprehensive answer
+3. Cites sources and references [[wikilinks]]
+4. Saves the answer to `outputs/YYYY-MM-DD-query-slug.md`
+5. Optionally suggests new pages or updates to existing pages
+6. Presents the answer to the user
+
+**Agent behavior**: Follow the Query Workflow (search, synthesize, cite, save, suggest).
+
+---
+
+### `/help-wiki`
+**Purpose**: Show this commands reference and wiki usage guide.
+
+**Usage**: `/help-wiki`
+
+**What it does**:
+1. Displays available custom wiki commands and their usage
+2. Shows the current wiki stats (number of pages, assets, queries)
+3. Links to AGENTS.md for full schema documentation
+
+---
+
+## Quick Reference
+
+| Command | Purpose |
+|---------|---------|
+| `/ingest <file>` | Process a raw source document into wiki pages |
+| `/lint` | Audit wiki for quality, orphans, broken links, duplication |
+| `/raw [pattern]` | List and explore source files in `raw/` |
+| `/query <question>` | Synthesize answer from wiki knowledge |
+| `/help-wiki` | Show wiki commands and usage guide |
