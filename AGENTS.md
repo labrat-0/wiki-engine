@@ -1,11 +1,22 @@
 # Wiki Maintenance Schema
 
-This schema defines how any agent (human, LLM, or hybrid workflow) should build and maintain a persistent knowledge base from raw source documents in `raw/`, optimized for viewing in Obsidian.
+This schema defines how any agent (human, LLM, or hybrid workflow) should build and maintain a persistent knowledge base from raw source documents in `raw/`, readable by people in Obsidian, Notion, SharePoint or GitHub, and queryable by any agent.
 
 ## Directory Structure (3-Folder Architecture)
 - `raw/`: Source of truth, append-only. Never modify files here. All source .md files + assets (images, videos, scripts) live here.
 - `wiki/`: Agent-authored structured pages. Cross-linked markdown files viewed in Obsidian.
 - `outputs/`: Persistent query responses, reports, analysis. Not lost in chat history.
+
+## Two Ways to Use It
+The same files serve two audiences, so write for both:
+- **People** read and browse `wiki/` in Obsidian (graph view, backlinks), Notion (import via `scripts/export.py`), SharePoint or GitHub. Pages must read well on their own: a summary first, clear headings, images shown inline.
+- **Agents** query the wiki through `wiki/index.md`, answer with citations, and save answers to `outputs/`. Keep the index accurate and one line per page so any agent can find the right pages fast.
+
+## Images and Assets
+- Images, videos, PDFs and scripts live in `raw/assets/` (or next to their source in `raw/`). Never move or rename them.
+- In wiki pages, prefer standard Markdown image links, e.g. `![Network diagram](../raw/assets/network-diagram.png)`. They render in Obsidian, GitHub, SharePoint previews and VS Code, and `scripts/export.py` carries them into Notion.
+- `![[file.png]]` embeds are fine for Obsidian-only use; the export script converts them.
+- Every image gets descriptive alt text so agents (and screen readers) know what it shows.
 
 ## Mandatory Asset Preservation (No Lost Images/Videos)
 When ingesting any raw .md file:
@@ -81,6 +92,11 @@ An agent running a scheduled lint must only report and recommend. It must not de
 - Hyphenated (no spaces)
 - Meaningful names: `neural-networks.md`, `transformer-architecture.md`
 - Match the concept/entity name in the content
+
+## Notion and Other Readers
+- Run `python3 scripts/export.py`. It writes `export/<date>/` with standard Markdown links and an `assets/` folder, plus a zip.
+- Notion: Settings → Import → Text & Markdown, pick the zip. Pages and images come in together.
+- The export is a copy for reading. Keep editing in `wiki/`; re-export when it changes.
 
 ## Obsidian Configuration Tips
 - Set Obsidian vault to this `wiki-engine/` folder root
@@ -185,4 +201,5 @@ When using Copilot CLI or other agents with this wiki, the following custom comm
 | `/lint` | Audit wiki for quality, orphans, broken links, duplication |
 | `/raw [pattern]` | List and explore source files in `raw/` |
 | `/query <question>` | Synthesize answer from wiki knowledge |
+| `/export` | Plain-Markdown copy with images for Notion and other readers |
 | `/help-wiki` | Show wiki commands and usage guide |
