@@ -7,6 +7,7 @@
   python3 wiki.py ingest raw/notes.md
   python3 wiki.py lint         # mechanical lint (no model) + agent audit
   python3 wiki.py export       # plain Markdown + images for Notion and other readers
+  python3 wiki.py export --docx  # Word copies in wiki-docx/ for Copilot Studio and Microsoft 365 Copilot
   python3 wiki.py status       # which agent, what is pending, last lint
   python3 wiki.py doctor       # check the setup
 
@@ -22,6 +23,7 @@ STATE = os.path.join(ROOT, ".wiki-state.json")
 LOCK = os.path.join(ROOT, ".wiki.lock")
 POLL = int(os.environ.get("WIKI_POLL_SECONDS", "10"))
 LINT_DAYS = int(os.environ.get("WIKI_LINT_DAYS", "7"))
+# WIKI_DOCX=1 refreshes wiki-docx/ (Word copies) after every ingest, for Copilot Studio over SharePoint.
 # Files that are sources to ingest. Everything else in raw/ (images, video, scripts) is an asset
 # that sources link to; assets are kept, never ingested on their own.
 SOURCE_EXT = {".md", ".markdown", ".txt", ".pdf", ".docx", ".html", ".htm", ".csv", ".json", ".rtf", ".pptx", ".xlsx"}
@@ -184,12 +186,15 @@ def ingest(paths, state):
                   if x else "")
         prompt = (f"Follow the Ingest (Compilation) Workflow in AGENTS.md for the source file {p}. {helper}"
                   f"{'This source changed since it was last ingested: update the existing pages, do not duplicate them. ' if changed else ''}"
-                  "Never modify anything in raw/. Preserve every asset link with standard Markdown image links and alt text, "
+                  "Write every page on its template from templates/ (pick the right type; keep the headings and required sections). Never modify anything in raw/. Preserve every asset link with standard Markdown image links and alt text, "
                   "update wiki/index.md and append the ingest to wiki/log.md. Work without asking questions.")
         if run_agent(prompt):
             state["ingested"][p] = digest(p)
             save_state(state)
             say(f"done: {p}")
+            if os.environ.get("WIKI_DOCX", "").strip() == "1":  # keep Word copies fresh for Copilot Studio / M365 Copilot
+                subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "docx_export.py")], cwd=ROOT, stdout=subprocess.DEVNULL)
+                say("refreshed wiki-docx/")
         else:
             FAILED[p] = time.time()
             say(f"ingest failed for {p}; retrying in {RETRY_SECONDS // 60} min")
@@ -313,7 +318,8 @@ def main():
     elif cmd == "lint":
         lint(state, with_agent="--no-agent" not in args)
     elif cmd == "export":
-        subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "export.py")], cwd=ROOT)
+        script = "docx_export.py" if "--docx" in args else "export.py"
+        subprocess.run([sys.executable, os.path.join(ROOT, "scripts", script)], cwd=ROOT)
     elif cmd == "status":
         status()
     elif cmd == "doctor":

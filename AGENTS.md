@@ -6,6 +6,9 @@ This schema defines how any agent (human, LLM, or hybrid workflow) should build 
 - `raw/`: Source of truth, append-only. Never modify files here. All source .md files + assets (images, videos, scripts) live here.
 - `wiki/`: Agent-authored structured pages. Cross-linked markdown files viewed in Obsidian.
 - `outputs/`: Persistent query responses, reports, analysis. Not lost in chat history.
+- `templates/`: The page templates every wiki page must follow (see Page Templates).
+- `agents/`: Instructions for a Wiki Engine agent in Copilot Studio or Microsoft Foundry (answers from the wiki).
+- `wiki-docx/`: Word copies of the wiki pages, written by `scripts/docx_export.py`. Generated: never edit them by hand.
 
 ## Two Ways to Use It
 The same files serve two audiences, so write for both:
@@ -31,17 +34,38 @@ When ingesting any source file:
 2. Read the entire source completely and identify key takeaways. Sources can be Markdown, text, PDF, Word, PowerPoint, Excel, HTML, CSV or JSON. When `wiki.py` has extracted the text to `.wiki-cache/extracted/`, read that file but cite the original in `raw/`
 3. Extract key information: entities, concepts, facts, claims, and relationships
 4. Create or update markdown files in `wiki/`:
+   - Pick the page type and copy its template from `templates/` (see Page Templates). Rewrite the source into that structure; never paste a source in as-is
    - Use lowercase, hyphenated filenames (e.g., `machine-learning.md`, `azure-arc.md`)
-   - Add YAML frontmatter with metadata (tags, date ingested, source)
-   - Start new pages with a brief summary/definition
+   - Fill in the template's YAML frontmatter: `title`, `type`, `tags`, `sources`, `date_ingested`, `updated`
+   - Start with the Summary section
    - Include [[wikilinks]] to related pages (Obsidian-compatible)
 5. Update existing pages when new information relates:
    - Merge new information into existing pages
    - Note contradictions or updates from newer sources
    - Add cross-references to related pages
    - NEVER overwrite entire files — update only relevant sections
+   - Keep the page on its template: add new facts to the matching section, add the source to `sources` and the Sources section, and set `updated` to today
 6. Update `wiki/index.md` with new entries (1 line per page: `[Title](filename.md) - summary`)
 7. Append to `wiki/log.md`: `## [YYYY-MM-DD] ingest | Source Name`
+
+## Page Templates
+Every page in `wiki/` (except `index.md` and `log.md`) follows one template from `templates/`, so the wiki reads the same whichever agent or model wrote it.
+
+| Type | Template | Use it for |
+|---|---|---|
+| `topic` | `templates/topic.md` | The default: concepts, projects, teams, overviews |
+| `process` | `templates/process.md` | How-tos, procedures, checklists: anything with steps |
+| `system` | `templates/system.md` | A system, tool or application |
+| `policy` | `templates/policy.md` | Rules people must follow |
+
+Rules:
+1. Choose the type that fits best. If a source covers several things, split it into several pages (for example one `process` page and one `system` page) and link them.
+2. Keep the template's headings word for word and in the same order. Every heading marked `<!-- required -->` must be on the page. Leave out optional sections that would be empty.
+3. Do not copy the `<!-- required -->` markers or the placeholder text into real pages.
+4. Write in plain, short sentences. Use the source's facts, not its formatting: no pasted tables of contents, headers, footers or slide numbers.
+5. `sources` in the frontmatter and the Sources section list every `raw/` file the page draws on.
+6. If the templates folder has other templates (a team may add its own), they follow the same rules. Use the `type` that matches the template's filename.
+7. `scripts/wikilint.py` checks every page against its template: frontmatter keys, a known `type`, and the required sections.
 
 ## Wikilink Formatting (Obsidian-Compatible)
 - Use `[[page-name]]` syntax for internal links
@@ -64,7 +88,7 @@ When ingesting any source file:
 ## Lint Workflow (Periodic, run after 5-10 ingests)
 The agent should systematically review the wiki to maintain quality and coherence:
 1. Read all wiki pages
-2. Check for contradictions, stale claims, missing cross-links
+2. Check for contradictions, stale claims, missing cross-links, and pages that drift from their template
 3. Flag orphan pages (no inbound links from other pages)
 4. Identify broken wikilinks (references to pages that don't exist)
 5. Identify gaps: topics that appear multiple times in raw/ but have no dedicated wiki page

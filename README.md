@@ -1,11 +1,11 @@
 <div align="center">
 
-<a href="https://github.com/labrat-0/wiki-engine"><img src=".github/hero.svg?v=202611291819" alt="Wiki Engine: drop in documents, get a wiki your team and your AI both use" width="100%"></a>
+<a href="https://github.com/labrat-0/wiki-engine"><img src=".github/hero.svg?v=202611291831" alt="Wiki Engine: drop in documents, get a wiki your team and your AI both use" width="100%"></a>
 
 **Your team's knowledge, organized automatically.**<br>
 Drop documents into a folder. An AI agent turns them into a clean, linked wiki that people can browse and agents can answer from.
 
-[Get started](#get-started-in-5-minutes) · [Guides](#pick-where-youll-use-it) · [File types](#what-you-can-drop-in) · [Commands](#commands)
+[Get started](#get-started-in-5-minutes) · [Guides](#pick-where-youll-use-it) · [Teams agent](docs/copilot-studio.md) · [Foundry](docs/foundry.md) · [File types](#what-you-can-drop-in) · [Templates](#every-page-looks-the-same)
 
 </div>
 
@@ -20,19 +20,23 @@ Every team has the same problem: the answers exist, but they're buried in PDFs, 
 - **Your files stay yours.** Everything is plain Markdown in a folder you control: on your laptop, a file share or SharePoint. No database, no server, no lock-in.
 - **Nothing gets lost.** Originals are never edited. Images and attachments stay linked and show up in the page.
 
-<a href="#how-it-works"><img src=".github/flow.svg?v=202611291819" alt="How it works: drop files in raw, the agent builds the wiki, people read it and agents answer from it" width="100%"></a>
+<a href="#how-it-works"><img src=".github/flow.svg?v=202611291831" alt="How it works: drop files in raw, the agent builds the wiki, people read it and agents answer from it" width="100%"></a>
 
 ## Pick where you'll use it
 
-Same engine everywhere. Pick where your team reads the wiki, then the agent that builds it. Each guide is one page: setup, daily use, how to adapt it, and quick fixes.
+Same engine everywhere. Pick where your team reads the wiki, the agent that builds it, and (optionally) the Microsoft agent that answers from it in Teams. Each guide is one page: setup, daily use, how to adapt it, and quick fixes.
 
 **Read it in**
 
-<a href="docs/obsidian.md" title="Obsidian guide"><img src=".github/guide-obsidian.svg?v=202611291819" alt="Obsidian" width="25%"></a><a href="docs/notion.md" title="Notion guide"><img src=".github/guide-notion.svg?v=202611291819" alt="Notion" width="25%"></a><a href="docs/sharepoint.md" title="SharePoint guide"><img src=".github/guide-sharepoint.svg?v=202611291819" alt="SharePoint" width="25%"></a><a href="docs/vscode.md" title="VS Code guide"><img src=".github/guide-vscode.svg?v=202611291819" alt="VS Code" width="25%"></a>
+<a href="docs/obsidian.md" title="Obsidian guide"><img src=".github/guide-obsidian.svg?v=202611291831" alt="Obsidian" width="25%"></a><a href="docs/notion.md" title="Notion guide"><img src=".github/guide-notion.svg?v=202611291831" alt="Notion" width="25%"></a><a href="docs/sharepoint.md" title="SharePoint guide"><img src=".github/guide-sharepoint.svg?v=202611291831" alt="SharePoint" width="25%"></a><a href="docs/vscode.md" title="VS Code guide"><img src=".github/guide-vscode.svg?v=202611291831" alt="VS Code" width="25%"></a>
 
 **Build it with**
 
-<a href="docs/claude-code.md" title="Claude Code guide"><img src=".github/guide-claude-code.svg?v=202611291819" alt="Claude Code" width="25%"></a><a href="docs/codex.md" title="Codex guide"><img src=".github/guide-codex.svg?v=202611291819" alt="Codex" width="25%"></a><a href="docs/opencode.md" title="OpenCode guide"><img src=".github/guide-opencode.svg?v=202611291819" alt="OpenCode" width="25%"></a><a href="docs/copilot-cli.md" title="Copilot CLI guide"><img src=".github/guide-copilot-cli.svg?v=202611291819" alt="Copilot CLI" width="25%"></a>
+<a href="docs/claude-code.md" title="Claude Code guide"><img src=".github/guide-claude-code.svg?v=202611291831" alt="Claude Code" width="25%"></a><a href="docs/codex.md" title="Codex guide"><img src=".github/guide-codex.svg?v=202611291831" alt="Codex" width="25%"></a><a href="docs/opencode.md" title="OpenCode guide"><img src=".github/guide-opencode.svg?v=202611291831" alt="OpenCode" width="25%"></a><a href="docs/copilot-cli.md" title="Copilot CLI guide"><img src=".github/guide-copilot-cli.svg?v=202611291831" alt="Copilot CLI" width="25%"></a>
+
+**Turn it into an agent for Teams and Microsoft 365 Copilot**
+
+<a href="docs/copilot-studio.md" title="Copilot Studio guide"><img src=".github/guide-copilot-studio.svg?v=202611291831" alt="Copilot Studio" width="25%"></a><a href="docs/foundry.md" title="Microsoft Foundry guide"><img src=".github/guide-foundry.svg?v=202611291831" alt="Microsoft Foundry" width="25%"></a>
 
 Using something else? Any agent that can read `AGENTS.md` works: set `WIKI_AGENT_CMD` ([settings](#settings)).
 
@@ -83,7 +87,7 @@ A sample file is already there, so you'll see your first wiki pages in about a m
 
 ## What you can drop in
 
-<a href="#what-you-can-drop-in"><img src=".github/filetypes.svg?v=202611291819" alt="Files raw/ accepts: Markdown, text, HTML, PDF, Word, PowerPoint, Excel, CSV, JSON, plus images and video as assets" width="100%"></a>
+<a href="#what-you-can-drop-in"><img src=".github/filetypes.svg?v=202611291831" alt="Files raw/ accepts: Markdown, text, HTML, PDF, Word, PowerPoint, Excel, CSV, JSON, plus images and video as assets" width="100%"></a>
 
 | Type | Files | How it's read |
 |---|---|---|
@@ -96,6 +100,20 @@ A sample file is already there, so you'll see your first wiki pages in about a m
 | Images, video, other files | anything in `raw/assets/` | Kept and linked from the pages that mention them |
 
 Originals are never changed. Extracted text goes to a hidden `.wiki-cache/` folder, and pages always cite the original file.
+
+## Every page looks the same
+
+The agent never pastes your documents in as they are. It rewrites each one onto a page template, so the whole wiki reads the same no matter which agent or model wrote it:
+
+| Template | Used for | Required sections |
+|---|---|---|
+| `topic` | Concepts, projects, teams, overviews (the default) | Summary · Details · Related · Sources |
+| `process` | How-tos and procedures | Summary · Steps · Related · Sources |
+| `system` | Systems, tools, applications | Summary · What It Does · Related · Sources |
+| `policy` | Rules people must follow | Summary · Scope · Rules · Related · Sources |
+
+Every page also gets frontmatter (title, type, tags, sources, dates), links to related pages, and its images. One messy document can become several focused pages.
+The health check flags any page that drifts from its template. **Make it yours:** edit the files in [`templates/`](templates/), or add your own (for example `runbook.md`). The checks follow your templates automatically.
 
 ## Ask questions
 
@@ -110,7 +128,7 @@ claude                      # or: codex, opencode, copilot
 The agent finds the right pages through `wiki/index.md`, answers with links to its sources, and saves the answer to `outputs/`.
 Step-by-step for your setup: [Obsidian](docs/obsidian.md) · [Notion](docs/notion.md) · [SharePoint](docs/sharepoint.md) · [VS Code](docs/vscode.md) · [Claude Code](docs/claude-code.md) · [Codex](docs/codex.md) · [OpenCode](docs/opencode.md) · [Copilot CLI](docs/copilot-cli.md)
 
-<a href="#pick-where-youll-use-it"><img src=".github/works-with.svg?v=202611291819" alt="Read it in Obsidian, Notion, SharePoint or GitHub. Run it with Claude Code, Codex, GitHub Copilot, OpenCode or Grok" width="100%"></a>
+<a href="#pick-where-youll-use-it"><img src=".github/works-with.svg?v=202611291831" alt="Read it in Obsidian, Notion, SharePoint or GitHub. Run it with Claude Code, Codex, GitHub Copilot, OpenCode or Grok" width="100%"></a>
 
 ## Commands
 
@@ -122,6 +140,7 @@ Step-by-step for your setup: [Obsidian](docs/obsidian.md) · [Notion](docs/notio
 | `python3 wiki.py ingest` | Process everything waiting, once, then stop |
 | `python3 wiki.py lint` | Health check now (the watcher also runs it weekly) |
 | `python3 wiki.py export` | Notion-ready copy with images |
+| `python3 wiki.py export --docx` | Word copies in `wiki-docx/` for Copilot Studio and Microsoft 365 Copilot |
 | `python3 wiki.py status` | Which agent, what's waiting, when it last checked |
 | `python3 wiki.py doctor` | Check the setup |
 
@@ -154,6 +173,7 @@ All optional. Set them as environment variables before starting the engine.
 | `WIKI_AGENT_CMD` | | Use any other agent CLI, e.g. `"my-agent --prompt"` |
 | `WIKI_POLL_SECONDS` | `10` | How often to check `raw/` for new files |
 | `WIKI_LINT_DAYS` | `7` | Days between scheduled health checks |
+| `WIKI_DOCX` | off | `1` refreshes the Word copies in `wiki-docx/` after every ingest ([Copilot Studio](docs/copilot-studio.md)) |
 
 ## Privacy
 
@@ -183,10 +203,13 @@ wiki-engine/
 ├── raw/                 your files (append-only) + raw/assets/
 ├── wiki/                the wiki: pages, index.md, log.md
 ├── outputs/             answers, reports, health checks
+├── templates/           page templates: topic, process, system, policy (edit or add your own)
+├── agents/              instructions for a Copilot Studio or Foundry agent
+├── wiki-docx/           Word copies of the wiki (created by export --docx)
 ├── wiki.py              the engine: watch, ingest, lint, export, status, doctor
 ├── start.bat / .command / .sh   double-click to start
-├── docs/                one guide per place: Obsidian, Notion, SharePoint, VS Code, Claude Code, Codex, OpenCode, Copilot CLI
-├── scripts/             wikilint.py (health check), export.py (Notion), scheduled-lint.sh (cron)
+├── docs/                one guide per place: Obsidian, Notion, SharePoint, VS Code, Claude Code, Codex, OpenCode, Copilot CLI, Copilot Studio, Foundry
+├── scripts/             wikilint.py (health check), export.py (Notion), docx_export.py (Word), scheduled-lint.sh (cron)
 ├── .claude/ .opencode/ .github/prompts/   commands for each agent
 ├── AGENTS.md            the rules, for every agent
 └── CLAUDE.md            points Claude Code to AGENTS.md
@@ -194,7 +217,7 @@ wiki-engine/
 
 <div align="center">
 
-<a href="https://github.com/labrat-0"><img src=".github/ratlabs-footer.svg?v=202611291819" alt="Look well into thyself; there is a source of strength which will always spring up if thou wilt always look. Marcus Aurelius" width="100%"></a>
+<a href="https://github.com/labrat-0"><img src=".github/ratlabs-footer.svg?v=202611291831" alt="Look well into thyself; there is a source of strength which will always spring up if thou wilt always look. Marcus Aurelius" width="100%"></a>
 
 <sub>Built by <a href="https://github.com/labrat-0">Mick Donahue</a> at <a href="https://ratlabs.tech">RatLabs</a> · <a href="https://mickdonahue.io">write-ups</a> · MIT License</sub>
 
