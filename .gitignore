@@ -8,3 +8,20 @@ export/
 .wiki-cache/
 outputs/assets/
 wiki-docx/
+
+# Your documents and everything built from them stay out of git, so a public copy never publishes them.
+# Using a private repository as storage? Delete the lines below.
+raw/*/
+!raw/Examples/
+!raw/assets/
+raw/*.docx
+raw/*.pdf
+raw/*.md
+raw/*.markdown
+labels.csv
+wiki/*/
+wiki/*.md
+!wiki/index.md
+!wiki/log.md
+outputs/*
+!outputs/.gitkeep

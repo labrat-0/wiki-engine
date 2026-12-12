@@ -223,7 +223,7 @@ How the code fits together: [docs/how-it-works.md](docs/how-it-works.md).
 
 ## Privacy
 
-Wiki Engine is a folder and a Python script. Building the wiki sends nothing anywhere: no AI, no account, no telemetry. When people ask an agent questions, that agent's own terms apply. For sensitive material, use an agent your organization has approved, or a local model through OpenCode.
+Wiki Engine is a folder and a Python script. Building the wiki sends nothing anywhere: no AI, no account, no telemetry. When people ask an agent questions, that agent's own terms apply. For sensitive material, use an agent your organization has approved, or a local model through OpenCode. Running it with real documents, and how to report a security problem: [SECURITY.md](SECURITY.md).
 
 ## FAQ
 
