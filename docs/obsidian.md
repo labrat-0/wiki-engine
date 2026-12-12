@@ -3,17 +3,17 @@
 # Wiki Engine in Obsidian
 
 **Best for:** reading and browsing the wiki with clickable links, backlinks, images inline and a graph of how everything connects.
-Obsidian is the reader. The engine (or your agent) does the writing.
+Obsidian is the reader. The engine does the writing.
 
 ## What you need
 
 - [Obsidian](https://obsidian.md) (free, Windows, macOS, Linux)
 - The `wiki-engine` folder ([download](../README.md#get-started-in-5-minutes))
-- One AI agent for building the wiki (Claude Code, Codex, OpenCode, Copilot CLI)
+- Python 3.8+ to run the engine (no AI needed to build the wiki)
 
 ## Set it up
 
-1. Open Obsidian → **Open folder as vault** → pick the **`wiki-engine`** folder itself (not `wiki/`), so links to images in `raw/assets/` work.
+1. Open Obsidian → **Open folder as vault** → pick the **`wiki-engine`** folder itself (not `wiki/`), so pictures in `outputs/assets/` and `raw/` show.
 2. **Settings → Files and links**
    - **Use [[Wikilinks]]**: on
    - **Default location for new attachments**: *In the folder specified below* → `raw/assets`
@@ -25,7 +25,7 @@ Obsidian is the reader. The engine (or your agent) does the writing.
 
 | To do this | Do this |
 |---|---|
-| Add knowledge | Copy files into `raw/` with your normal file manager. Images go in `raw/assets/`. |
+| Add knowledge | Copy approved files into `raw/<Department>/` with your normal file manager. |
 | Start browsing | Open `wiki/index.md`: one line per page |
 | See connections | Press **Ctrl/Cmd + G** (graph view), or open **Backlinks** in the right sidebar |
 | Find anything | **Ctrl/Cmd + Shift + F** searches every page |
@@ -40,7 +40,7 @@ Obsidian doesn't run the agent. Open your agent in a terminal **in the `wiki-eng
 ## Make it yours
 
 - **Hide the plumbing:** Settings → Files and links → **Excluded files** → add `outputs/` and `raw/` if you only want to see the wiki.
-- **Change how pages are written** (tone, length, sections, language): edit `AGENTS.md`. Every agent follows it.
+- **Change page sections:** edit `templates/`. Change what's left out or how headings map: `scripts/rules.py`.
 - **One vault per team:** make a copy of the whole `wiki-engine` folder per team and open each as its own vault.
 
 ## Troubleshooting

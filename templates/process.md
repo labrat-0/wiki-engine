@@ -22,15 +22,20 @@ Access, tools or information needed first.
 ## Steps
 <!-- required -->
 1. First step, written as an action.
-2. Next step.
 
-## Images
-Screenshots or diagrams from raw/assets/, each with alt text.
+   ![Describe the screen and control used in this step](../raw/assets/source-screenshot.png)
+
+   Keep the source's caption, warning or note with this step when present.
+
+2. Next step.
 
 ## Troubleshooting
 | Problem | Fix |
 |---|---|
 | What goes wrong | What to do |
+
+## References
+Links and documents this one relies on, each with a name that says what it is.
 
 ## Related
 <!-- required -->

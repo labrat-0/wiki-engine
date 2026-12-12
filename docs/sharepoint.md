@@ -2,14 +2,14 @@
 
 # Wiki Engine on SharePoint
 
-**Best for:** a department wiki everyone can feed from SharePoint, Teams or File Explorer, inside your Microsoft 365 tenant.
-The folder lives in a SharePoint document library. One computer runs the engine; everyone else just adds files and reads.
+**Best for:** department wikis inside your Microsoft 365 tenant, fed by a few wiki owners and read by everyone.
+The folder lives in a SharePoint document library. One computer runs the engine; owners add approved files; everyone else reads or asks the agent.
 
 ## What you need
 
 - A SharePoint site where your team can edit a document library
 - OneDrive sync on the computer that will run the engine
-- Python 3.8+ and one AI agent your organization allows (Claude Code, Codex, OpenCode, Copilot CLI) on that computer
+- Python 3.8+ on that computer, and `pdftohtml` (poppler) for PDFs. No AI agent is needed to build the wiki
 
 ## Set it up (once, by the wiki owner)
 
@@ -25,20 +25,20 @@ The folder lives in a SharePoint document library. One computer runs the engine;
    ```
    Leave it running (or run it on an always-on machine). The engine waits until each file has fully synced before reading it.
 
-## Day to day (everyone)
+## Day to day
 
 | To do this | Do this |
 |---|---|
-| Add knowledge | Upload or drag files into **raw** in SharePoint, Teams (Files tab) or the synced folder. Pictures go in **raw/assets**. |
+| Add knowledge | Wiki owners upload or drag approved files into **raw/<department>** in SharePoint, Teams (Files tab) or the synced folder. |
 | Read the wiki | Open the **wiki** folder: start at `index.md`. SharePoint shows Markdown as text; for formatted pages with images, open the synced folder in [Obsidian](obsidian.md) or [VS Code](vscode.md). |
-| Ask questions | Ask the wiki owner's agent, or use your own agent on the synced folder. Answers are saved in **outputs** for everyone. |
+| Ask questions | Ask the department's agent in Teams or Microsoft 365 Copilot ([Copilot Studio](../copilot-studio/), [Foundry](../foundry/)). |
 | Share with Notion users | `py wiki.py export`, then follow the [Notion guide](notion.md). |
 
 ## Make it yours
 
 - **One wiki per department:** one `wiki-engine` folder per team library. Each has its own rules in `AGENTS.md`.
-- **Permissions:** use SharePoint permissions as usual. For example, everyone can add to `raw`, only the owner edits `wiki` and `AGENTS.md`.
-- **Approved AI only:** set `WIKI_AGENT` to the agent your organization approves, or `WIKI_AGENT_CMD` for an internal tool.
+- **Permissions:** only wiki owners can write to `raw` and the engine's files; only the engine's account writes `wiki` and `wiki-docx`; each department gets Read on its own folders ([who does what](../README.md#who-does-what)).
+- **One folder per department** in `raw/`: pages, Word copies and the index follow the same folders, so permissions and agents can be set per department.
 - **Run it as a service:** start `start.bat` from Windows Task Scheduler at logon so it survives restarts.
 
 ## Troubleshooting

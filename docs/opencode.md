@@ -2,12 +2,12 @@
 
 # Wiki Engine with OpenCode
 
-**Best for:** choosing your own model, including local models that never leave your machine. Good for sensitive material.
+**Best for:** choosing your own model, including local models that never leave your machine.
 
 ## What you need
 
-- [OpenCode](https://opencode.ai), connected to any provider it supports (or a local model, for example through Ollama)
-- Python 3.8+ (for the automatic watcher)
+- [OpenCode](https://opencode.ai), connected to any provider it supports, or a local model
+- Python 3.8+ for the engine
 
 Install:
 
@@ -17,45 +17,33 @@ curl -fsSL https://opencode.ai/install | bash     # or: npm install -g opencode-
 
 ## Start in the right place
 
-Open a terminal **in the `wiki-engine` folder** (the one with `AGENTS.md`), then:
+Open a terminal **in the `wiki-engine` folder** (the one with `AGENTS.md`), then run `opencode`. OpenCode reads `AGENTS.md` and the commands in `.opencode/command/`.
 
-```bash
-opencode
-```
+## How it fits
 
-OpenCode reads `AGENTS.md` and loads the wiki commands from `.opencode/command/`.
+The engine builds the pages, not OpenCode. Keep `python3 wiki.py` running, or run `python3 wiki.py ingest` after adding
+documents. No model is used for that, so pages are the same whichever model you pick.
 
-## Two ways to run it
-
-**Hands-off (recommended):**
-
-```bash
-WIKI_AGENT=opencode python3 wiki.py    # Windows PowerShell: $env:WIKI_AGENT="opencode"; py wiki.py
-```
-
-The watcher uses whatever model OpenCode is set to.
-
-**Hands-on,** inside `opencode`:
+OpenCode is for asking questions and running the wiki commands. Inside `opencode`:
 
 | Command | What it does |
 |---|---|
-| `/ingest raw/onboarding.docx` | Turn one file into wiki pages |
-| `/query How do we reset MFA?` | Answer with sources, saved to `outputs/` |
-| `/lint` | Full health check |
-| `/raw` | What's waiting to be processed |
+| `/ingest raw/IT/onboarding.docx` | Build or rebuild that document's page |
+| `/query How do we reset MFA?` | Answer from the wiki, with sources, saved to `outputs/` |
+| `/raw` | What's waiting and what cannot be read |
+| `/lint` | Health check |
 | `/export` | Notion-ready copy |
 
-## Make it yours
+## Choose the model
 
-- **Switch models any time** with `/models`. The wiki keeps working because every rule lives in `AGENTS.md`.
-- **Keep data local:** point OpenCode at a local model, and nothing leaves your computer.
-- **Add a command:** copy a file in `.opencode/command/`, rename it, edit the text.
+`/models` inside OpenCode (`opencode models` lists them from a terminal). A local model keeps every question on your computer. It changes how answers are worded, never the pages.
 
 ## Troubleshooting
 
 | Problem | Fix |
 |---|---|
-| Commands missing | Start `opencode` from inside the `wiki-engine` folder. |
-| Weak results from a small local model | Use a larger model for ingest, and keep the small one for questions. |
+| OpenCode doesn't follow the rules | Start it from inside the `wiki-engine` folder. |
+| It writes or edits pages itself | Remind it to follow `AGENTS.md`: pages are built only by `python3 wiki.py ingest`. |
+| Answers skip or reorder steps | Ask it to give every step from the page, in order, as `AGENTS.md` says. Try a stronger model for answers. |
 
 [← Back to the README](../README.md)

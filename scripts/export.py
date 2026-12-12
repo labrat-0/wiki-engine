@@ -63,8 +63,10 @@ def convert(path):
 
     def mdlink(m):  # ![alt](../raw/assets/x.png) -> assets/x.png
         bang, label, href = m.group(1), m.group(2), m.group(3)
-        if re.match(r"^[a-z]+:", href) or href.startswith("#") or href.endswith(".md"):
+        if re.match(r"^[a-z]+:", href) or href.startswith("#"):
             return m.group(0)
+        if href.endswith(".md"):  # pages from department folders sit side by side in the export
+            return f"{bang}[{label}]({os.path.basename(href)})"
         src = os.path.normpath(os.path.join(here, urllib.parse.unquote(href)))
         return f"{bang}[{label}]({copy_asset(src)})" if os.path.isfile(src) else m.group(0)
 

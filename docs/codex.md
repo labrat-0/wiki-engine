@@ -2,12 +2,12 @@
 
 # Wiki Engine with Codex
 
-**Best for:** teams on ChatGPT plans or the OpenAI API. Codex reads `AGENTS.md` automatically, so it knows the rules the moment it starts.
+**Best for:** teams on ChatGPT plans or the OpenAI API. Codex reads `AGENTS.md` by itself.
 
 ## What you need
 
 - [Codex CLI](https://developers.openai.com/codex/cli) (sign in with ChatGPT or an API key)
-- Python 3.8+ (for the automatic watcher)
+- Python 3.8+ for the engine
 
 Install:
 
@@ -17,45 +17,32 @@ npm install -g @openai/codex        # or: brew install --cask codex
 
 ## Start in the right place
 
-Open a terminal **in the `wiki-engine` folder** (the one with `AGENTS.md`), then:
+Open a terminal **in the `wiki-engine` folder** (the one with `AGENTS.md`), then run `codex`. Codex reads `AGENTS.md` when it starts.
 
-```bash
-codex
-```
+## How it fits
 
-## Two ways to run it
+The engine builds the pages, not Codex. Keep `python3 wiki.py` running, or run `python3 wiki.py ingest` after adding
+documents. No model is used for that, so pages are the same whichever model you pick.
 
-**Hands-off (recommended):**
+Codex is for asking questions and running the wiki commands. Codex has no project slash commands, so say it in plain words:
 
-```bash
-WIKI_AGENT=codex python3 wiki.py    # Windows PowerShell: $env:WIKI_AGENT="codex"; py wiki.py
-```
-
-**Hands-on:** Codex has no project slash commands, so just say what you want:
-
-| Say this | What happens |
+| Command | What it does |
 |---|---|
-| `Ingest raw/onboarding.docx following AGENTS.md` | Turns the file into wiki pages |
-| `Answer from the wiki: how do we reset MFA? Save it to outputs/` | Answer with sources |
-| `Run the Lint Workflow in AGENTS.md` | Full health check |
-| `Run python3 scripts/export.py` | Notion-ready copy |
+| `Run python3 wiki.py ingest "raw/IT/onboarding.docx"` | Build or rebuild that document's page |
+| `Answer from the wiki, following AGENTS.md: how do we reset MFA?` | Answer with sources, saved to `outputs/` |
+| `Run python3 wiki.py status` | What's waiting and what cannot be read |
+| `Run python3 wiki.py lint and summarize it` | Health check |
 
-**Optional slash commands:** copy the command files into your Codex prompts folder, and use them as `/prompts:ingest`, `/prompts:query` and so on:
+## Choose the model
 
-```bash
-mkdir -p ~/.codex/prompts && cp .claude/commands/*.md ~/.codex/prompts/
-```
-
-## Make it yours
-
-- **Rules:** edit `AGENTS.md`. Codex reads it on every start.
-- **Model:** pick it in Codex as usual. The wiki doesn't depend on the model.
+`/model` inside Codex. It changes how answers are worded, never the pages.
 
 ## Troubleshooting
 
 | Problem | Fix |
 |---|---|
-| Codex doesn't follow the rules | Start it from inside the `wiki-engine` folder so it finds `AGENTS.md`. |
-| Watcher uses a different agent | Set `WIKI_AGENT=codex` (see above). |
+| Codex doesn't follow the rules | Start it from inside the `wiki-engine` folder. |
+| It writes or edits pages itself | Remind it to follow `AGENTS.md`: pages are built only by `python3 wiki.py ingest`. |
+| Answers skip or reorder steps | Ask it to give every step from the page, in order, as `AGENTS.md` says. Try a stronger model for answers. |
 
 [← Back to the README](../README.md)

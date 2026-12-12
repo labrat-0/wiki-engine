@@ -8,7 +8,7 @@ The wiki is built in the `wiki-engine` folder, then imported into Notion as page
 ## What you need
 
 - A Notion workspace
-- The `wiki-engine` folder ([download](../README.md#get-started-in-5-minutes)) and one AI agent to build the wiki
+- The `wiki-engine` folder ([download](../README.md#get-started-in-5-minutes)) with pages built by `python3 wiki.py`
 - Python 3.8+ (for the export command)
 
 ## Set it up

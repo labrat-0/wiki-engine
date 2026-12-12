@@ -8,7 +8,7 @@ Usage:
   python3 scripts/docx_export.py         # or: python3 wiki.py export --docx
 The watcher refreshes wiki-docx/ after every ingest when WIKI_DOCX=1 is set.
 """
-import os, re, sys, zipfile
+import os, re, struct, sys, urllib.parse, zipfile
 from xml.sax.saxutils import escape
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -24,6 +24,7 @@ RELS = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships x
         '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>')
 DOCRELS = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
            '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>')
+HERE = WIKI  # the folder of the page being converted, for its picture links
 TITLES = {}  # page slug -> its real title, so links read "Entra ID", not "Entra Id"
 W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
 
@@ -79,7 +80,38 @@ def table(rows):
     return xml + "</w:tbl>" + para("")
 
 
-def convert(md):
+def picture(path, rid, number):
+    """An inline image at its place in the page, no wider than the text column."""
+    with open(path, "rb") as f:
+        data = f.read()
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        w, h = struct.unpack(">II", data[16:24])
+    elif data[:2] == b"\xff\xd8":
+        i, w, h = 2, 4, 3
+        while i + 9 < len(data) and data[i] == 0xFF:
+            if data[i + 1] in (0xC0, 0xC1, 0xC2):
+                h, w = struct.unpack(">HH", data[i + 5:i + 9])
+                break
+            i += 2 + struct.unpack(">H", data[i + 2:i + 4])[0]
+    elif data[:6] in (b"GIF87a", b"GIF89a"):
+        w, h = struct.unpack("<HH", data[6:10])
+    else:
+        return None
+    cx = min(w * 9525, 6_000_000)
+    cy = int(cx * h / max(w, 1))
+    size = f'cx="{cx}" cy="{cy}"'
+    return (f'<w:p><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">'
+            f'<wp:extent {size}/><wp:docPr id="{number}" name="Image {number}"/>'
+            '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
+            '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">'
+            f'<pic:nvPicPr><pic:cNvPr id="{number}" name="Image {number}"/><pic:cNvPicPr/></pic:nvPicPr>'
+            f'<pic:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="{rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
+            f'<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext {size}/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>'
+            '</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>')
+
+
+def convert(md, media):
+    """media collects (relationship id, file name in the package, source path)."""
     title = None
     if md.startswith("---"):
         end = md.find("\n---", 3)
@@ -92,6 +124,16 @@ def convert(md):
     lines = md.splitlines()
     while i < len(lines):
         l = lines[i].rstrip()
+        image = re.match(r"^\s*!\[[^\]]*\]\(([^)\s]+)\)\s*$", l)
+        if image and not re.match(r"^[a-z]+:", image.group(1)):
+            path = os.path.normpath(os.path.join(HERE, urllib.parse.unquote(image.group(1))))
+            rid = f"rImg{len(media) + 1}"
+            xml = picture(path, rid, len(media) + 1) if os.path.isfile(path) else None
+            if xml:
+                media.append((rid, f"image{len(media) + 1}{os.path.splitext(path)[1].lower()}", path))
+                body.append(xml)
+                i += 1
+                continue
         if l.startswith("```"):
             i += 1
             while i < len(lines) and not lines[i].startswith("```"):
@@ -127,26 +169,40 @@ def convert(md):
 def main():
     os.makedirs(OUT, exist_ok=True)
     keep, n = set(), 0
-    for f in os.listdir(WIKI):
-        if f.endswith(".md"):
-            t = re.search(r"^title:\s*(.+)$", open(os.path.join(WIKI, f), encoding="utf-8").read(3000), re.M)
-            if t:
-                TITLES[f[:-3].lower()] = t.group(1).strip().strip("'\"")
-    for f in sorted(os.listdir(WIKI)):
-        if not f.endswith(".md") or f == "log.md":
-            continue
-        title, doc = convert(open(os.path.join(WIKI, f), encoding="utf-8").read())
-        name = os.path.splitext(f)[0] + ".docx"; keep.add(name)
+    pages = []  # (folder relative to wiki/, file name): wiki-docx/ mirrors wiki/, department by department
+    for dp, dirs, files in os.walk(WIKI):
+        dirs.sort()
+        pages += [(os.path.relpath(dp, WIKI), f) for f in sorted(files) if f.endswith(".md") and not (dp == WIKI and f == "log.md")]
+    for folder, f in pages:
+        with open(os.path.join(WIKI, folder, f), encoding="utf-8") as fh:
+            t = re.search(r"^title:\s*(.+)$", fh.read(3000), re.M)
+        if t:
+            TITLES[f[:-3].lower()] = t.group(1).strip().strip("'\"")
+    for folder, f in pages:
+        media = []
+        global HERE
+        HERE = os.path.join(WIKI, folder)
+        with open(os.path.join(HERE, f), encoding="utf-8") as fh:
+            title, doc = convert(fh.read(), media)
+        name = os.path.normpath(os.path.join(folder, os.path.splitext(f)[0] + ".docx")); keep.add(name)
+        os.makedirs(os.path.join(OUT, folder), exist_ok=True)
         core = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" '
                 'xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>' + escape(title or name[:-5]) + '</dc:title><dc:creator>Wiki Engine</dc:creator></cp:coreProperties>')
         with zipfile.ZipFile(os.path.join(OUT, name), "w", zipfile.ZIP_DEFLATED) as z:
-            z.writestr("[Content_Types].xml", CT); z.writestr("_rels/.rels", RELS)
-            z.writestr("word/_rels/document.xml.rels", DOCRELS); z.writestr("word/styles.xml", STYLES)
+            types = "".join(f'<Default Extension="{e}" ContentType="image/{t}"/>' for e, t in (("png", "png"), ("jpg", "jpeg"), ("jpeg", "jpeg"), ("gif", "gif")))
+            z.writestr("[Content_Types].xml", CT.replace("<Override", types + "<Override", 1)); z.writestr("_rels/.rels", RELS)
+            links = "".join(f'<Relationship Id="{rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/{m}"/>' for rid, m, _ in media)
+            z.writestr("word/_rels/document.xml.rels", DOCRELS.replace("</Relationships>", links + "</Relationships>"))
+            for _, m, path in media:
+                z.write(path, "word/media/" + m)
+            z.writestr("word/styles.xml", STYLES)
             z.writestr("word/document.xml", doc); z.writestr("docProps/core.xml", core)
         n += 1
-    for f in os.listdir(OUT):  # remove Word copies of pages that no longer exist
-        if f.endswith(".docx") and f not in keep:
-            os.remove(os.path.join(OUT, f))
+    for dp, _, files in os.walk(OUT):  # remove Word copies of pages that no longer exist
+        for f in files:
+            rel = os.path.normpath(os.path.relpath(os.path.join(dp, f), OUT))
+            if f.endswith(".docx") and rel not in keep:
+                os.remove(os.path.join(dp, f))
     print(f"wrote {n} Word documents to wiki-docx/")
 
 

@@ -2,7 +2,7 @@
 """Mechanical lint for the wiki. No model, no dependencies.
 
 Checks: broken [[wikilinks]], orphan pages, pages missing from wiki/index.md, broken asset links,
-raw/ sources never ingested, and template conformance (frontmatter keys, a known type, required
+raw/ sources never ingested, files the engine cannot read, and template conformance (frontmatter keys, a known type, required
 sections in order), using whatever templates are in templates/.
 
 Usage:
@@ -125,11 +125,29 @@ def main():
                 if k in inbound and k != name: inbound[k] += 1
     content = [k for k in P if k not in SPECIAL]
     orphans = sorted(k for k in content if inbound[k] == 0)
-    unindexed = sorted(k for k in content if f"({os.path.basename(P[k]).lower()})" not in index and f"[[{k}]]" not in index)
-    exts = (".md", ".markdown", ".txt", ".pdf", ".docx", ".html", ".htm", ".csv", ".json", ".rtf", ".pptx", ".xlsx")
-    sources = [r for r in raws if r.lower().endswith(exts) and not r.replace("\\", "/").startswith("assets/")]
-    pending = sorted(r for r in sources if os.path.splitext(os.path.basename(r))[0].lower() not in log and os.path.basename(r).lower() not in log)
+    unindexed = sorted(k for k in content if not re.search(r"[(/]" + re.escape(urllib.parse.quote(os.path.basename(P[k])).lower()) + r"\)", index) and f"[[{k}]]" not in index)
+    supported = (".docx", ".pdf", ".md", ".markdown")
+    images = {".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tif", ".tiff", ".svg", ".webp", ".emf", ".wmf"}
+    sources = [r for r in raws if r.lower().endswith(supported) and not r.replace("\\", "/").startswith("assets/")]
+    unread = sorted(r for r in raws if not r.lower().endswith(supported) and os.path.splitext(r)[1].lower() not in images
+                    and not os.path.basename(r).startswith("~$"))
+    state = os.path.join(ROOT, ".wiki-state.json")
+    if os.path.isfile(state):
+        import json
+        with open(state, encoding="utf-8") as f:
+            done = json.load(f).get("ingested", {})
+        pending = sorted(r for r in sources if "raw/" + r.replace("\\", "/") not in done)
+    else:
+        pending = sorted(r for r in sources if os.path.basename(r).lower() not in log)
 
+    stale = []
+    for name, path in P.items():
+        if name in SPECIAL:
+            continue
+        found = re.search(r"^sources:\s*(.*)$", open(path, encoding="utf-8").read(3000), re.M)
+        for src in re.findall(r"raw/[^\"',\]]+", found.group(1) if found else ""):
+            if not os.path.isfile(os.path.join(ROOT, src.strip())):
+                stale.append((name, src.strip()))
     today = datetime.date.today().isoformat()
     lines = [f"# Wiki lint report {today}", "",
              f"Pages: {len(content)} · raw files: {len(raws)} · raw sources not ingested: {len(pending)}", ""]
@@ -144,6 +162,8 @@ def main():
     section("Pages without frontmatter", nofront, lambda i: f"- [[{i}]]")
     section("Pages off their template", drift, lambda i: f"- [[{i[0]}]]: {i[1]}")
     section("Raw sources not ingested yet", pending, lambda i: f"- raw/{i}")
+    section("Pages whose document is gone (delete them, or put the document back)", stale, lambda i: f"- [[{i[0]}]]: {i[1]}")
+    section("Files the engine does not read (save as .docx, .pdf or .md)", unread, lambda i: f"- raw/{i}")
     report = "\n".join(lines)
     print(report)
 
@@ -154,7 +174,7 @@ def main():
         with open(P["log"], "a") as f:
             f.write(f"\n## [{today}] lint | scheduled\n- broken links: {len(broken)}, broken assets: {len(assets)}, "
                     f"orphans: {len(orphans)}, unindexed: {len(unindexed)}, no frontmatter: {len(nofront)}, off template: {len(drift)}, "
-                    f"not ingested: {len(pending)}\n")
+                    f"not ingested: {len(pending)}, document gone: {len(stale)}\n")
     return 1 if broken or assets else 0
 
 

@@ -22,10 +22,10 @@ Who and what it applies to.
 - Each rule as one clear statement.
 
 ## Exceptions
-When the rules don't apply, and who can approve an exception.
+When the rules don't apply.
 
-## Owner
-Who owns the policy, and when it was last reviewed (if the source says).
+## References
+Links and documents this one relies on, each with a name that says what it is.
 
 ## Related
 <!-- required -->

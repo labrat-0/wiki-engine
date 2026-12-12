@@ -1,5 +1,5 @@
 ---
-description: Show the wiki commands and current stats
+description: Show the wiki commands and current counts
 mode: agent
 ---
-Follow the /help-wiki command in AGENTS.md. Count pages in wiki/, files in raw/ and answers in outputs/.
+Show the Commands table from AGENTS.md, then run python3 wiki.py status and summarize it.

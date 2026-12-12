@@ -25,9 +25,9 @@
 
 | To do this | Do this |
 |---|---|
-| Add knowledge | Drag files into `raw/` in the Explorer sidebar (images into `raw/assets/`). |
+| Add knowledge | Drag approved files into `raw/<Department>/` in the Explorer sidebar. |
 | Read a page | Open any file in `wiki/` and press **Ctrl/Cmd + Shift + V** for the formatted preview with images. |
-| Ingest one file now | In Copilot Chat type `/ingest` and give the file, e.g. `raw/onboarding.docx`. |
+| Ingest one file now | In Copilot Chat type `/ingest` and give the file, e.g. `raw/IT/onboarding.docx`. |
 | Ask a question | `/query How do we set up a new hire's laptop?` |
 | Health check | `/lint` |
 | Notion copy | `/export` |

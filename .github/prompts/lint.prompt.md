@@ -1,6 +1,5 @@
 ---
-description: Audit the whole wiki for quality and coherence
+description: Check the wiki's health
 mode: agent
 ---
-Run scripts/wikilint.py --save first, then follow the Lint Workflow in AGENTS.md using that report.
-Report and recommend only; do not delete pages or rewrite content without my approval. Append findings to wiki/log.md.
+Run: python3 wiki.py lint, then summarize the newest outputs/*-lint-report.md. Recommend fixes; change nothing.

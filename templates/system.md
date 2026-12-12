@@ -18,7 +18,7 @@ One or two sentences: what this system or tool is.
 What people use it for.
 
 ## Who Uses It
-Teams or roles, and who owns it.
+The roles that use it.
 
 ## Access
 How to get access, and who approves it.
@@ -26,8 +26,8 @@ How to get access, and who approves it.
 ## Common Tasks
 Short how-tos, or links to process pages: [[process-page]].
 
-## Images
-Screenshots or diagrams from raw/assets/, each with alt text.
+## References
+Links and documents this one relies on, each with a name that says what it is.
 
 ## Related
 <!-- required -->

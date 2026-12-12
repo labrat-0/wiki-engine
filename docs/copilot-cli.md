@@ -2,13 +2,12 @@
 
 # Wiki Engine with GitHub Copilot CLI
 
-**Best for:** organizations that already pay for GitHub Copilot and want the wiki run from the terminal.
-Using VS Code instead? See the [VS Code guide](vscode.md).
+**Best for:** organizations that already have GitHub Copilot. Using VS Code instead? See the [VS Code guide](vscode.md).
 
 ## What you need
 
 - A GitHub Copilot plan, and [Copilot CLI](https://github.com/features/copilot/cli)
-- Python 3.8+ (for the automatic watcher)
+- Python 3.8+ for the engine
 
 Install:
 
@@ -18,41 +17,32 @@ npm install -g @github/copilot
 
 ## Start in the right place
 
-Open a terminal **in the `wiki-engine` folder** (the one with `AGENTS.md`), then:
+Open a terminal **in the `wiki-engine` folder** (the one with `AGENTS.md`), then run `copilot`. Copilot reads `AGENTS.md` and `.github/copilot-instructions.md`.
 
-```bash
-copilot
-```
+## How it fits
 
-Trust the folder when asked. Copilot reads `AGENTS.md` and `.github/copilot-instructions.md`.
+The engine builds the pages, not GitHub Copilot CLI. Keep `python3 wiki.py` running, or run `python3 wiki.py ingest` after adding
+documents. No model is used for that, so pages are the same whichever model you pick.
 
-## Two ways to run it
+GitHub Copilot CLI is for asking questions and running the wiki commands. GitHub Copilot CLI has no project slash commands, so say it in plain words:
 
-**Hands-off (recommended):**
-
-```bash
-WIKI_AGENT=copilot python3 wiki.py    # Windows PowerShell: $env:WIKI_AGENT="copilot"; py wiki.py
-```
-
-**Hands-on:** say what you want in plain words:
-
-| Say this | What happens |
+| Command | What it does |
 |---|---|
-| `Ingest raw/onboarding.docx following AGENTS.md` | Turns the file into wiki pages |
-| `Answer from the wiki: how do we reset MFA? Save it to outputs/` | Answer with sources |
-| `Run the Lint Workflow in AGENTS.md` | Full health check |
-| `Run python3 scripts/export.py` | Notion-ready copy |
+| `Run python3 wiki.py ingest "raw/IT/onboarding.docx"` | Build or rebuild that document's page |
+| `Answer from the wiki, following AGENTS.md: how do we reset MFA?` | Answer with sources, saved to `outputs/` |
+| `Run python3 wiki.py status` | What's waiting and what cannot be read |
+| `Run python3 wiki.py lint and summarize it` | Health check |
 
-## Make it yours
+## Choose the model
 
-- **Rules:** edit `AGENTS.md`. Copilot reads it on every start.
-- **Your organization's policy** applies as usual: Copilot uses the models and settings your admin allows.
+`/model` inside Copilot CLI, within what your organization allows. It changes how answers are worded, never the pages.
 
 ## Troubleshooting
 
 | Problem | Fix |
 |---|---|
-| Copilot doesn't follow the rules | Start it from inside the `wiki-engine` folder. |
-| Watcher uses a different agent | Set `WIKI_AGENT=copilot`. |
+| GitHub Copilot CLI doesn't follow the rules | Start it from inside the `wiki-engine` folder. |
+| It writes or edits pages itself | Remind it to follow `AGENTS.md`: pages are built only by `python3 wiki.py ingest`. |
+| Answers skip or reorder steps | Ask it to give every step from the page, in order, as `AGENTS.md` says. Try a stronger model for answers. |
 
 [← Back to the README](../README.md)

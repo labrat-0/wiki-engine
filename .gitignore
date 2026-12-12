@@ -6,3 +6,5 @@ export/
 .wiki-state.json
 .wiki.lock
 .wiki-cache/
+outputs/assets/
+wiki-docx/
