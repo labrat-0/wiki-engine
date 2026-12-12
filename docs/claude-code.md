@@ -18,7 +18,7 @@ irm https://claude.ai/install.ps1 | iex                 # Windows PowerShell
 
 ## Start in the right place
 
-Open a terminal **in the `wiki-engine` folder** (the one with `AGENTS.md`), then run `claude`. Claude Code reads `CLAUDE.md`, which points it to `AGENTS.md`. Approve the folder when it asks if you trust it.
+Open a terminal **in the `wiki-engine` folder** (the one with `AGENTS.md`), then run `claude`. Claude Code reads `AGENTS.md` by itself (it needs a recent version; update with `claude update` if the wiki commands don't follow the rules). Approve the folder when it asks if you trust it.
 
 ## How it fits
 

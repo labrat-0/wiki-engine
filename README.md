@@ -263,8 +263,7 @@ wiki-engine/
 ├── tests/               tests on made-up documents: python3 -m unittest discover tests
 ├── labels.csv           labels for documents that have none (python3 wiki.py labels)
 ├── .claude/ .opencode/ .github/prompts/   commands for each agent
-├── AGENTS.md            the rules, for every agent
-└── CLAUDE.md            points Claude Code to AGENTS.md
+└── AGENTS.md            the rules, read by every agent (Claude Code, Codex, OpenCode, Copilot...)
 ```
 
 <div align="center">
