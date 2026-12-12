@@ -167,7 +167,7 @@ claude                      # or: codex, opencode, copilot
 The agent finds the right pages through `wiki/index.md`, answers with links to its sources, and saves the answer to `outputs/`.
 Step-by-step for your setup: [Obsidian](docs/obsidian.md) · [Notion](docs/notion.md) · [SharePoint](docs/sharepoint.md) · [VS Code](docs/vscode.md) · [Claude Code](docs/claude-code.md) · [Codex](docs/codex.md) · [OpenCode](docs/opencode.md) · [Copilot CLI](docs/copilot-cli.md)
 
-<a href="#pick-where-youll-use-it"><img src=".github/works-with.svg?v=202612121" alt="Read it in Obsidian, Notion, SharePoint or GitHub. Ask it with Claude Code, Codex, GitHub Copilot, OpenCode or Copilot Studio" width="100%"></a>
+<a href="#pick-where-youll-use-it"><img src=".github/works-with.svg?v=202612122" alt="Read it in Obsidian, Notion, SharePoint or GitHub. Ask it with Claude Code, Codex, GitHub Copilot, OpenCode, Copilot Studio or Foundry" width="100%"></a>
 
 ## Commands
 
