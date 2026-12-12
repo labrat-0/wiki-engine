@@ -29,6 +29,19 @@ def sections(root, kind):
     return heads, required
 
 
+def kind_from_headings(root, blocks):
+    """The page type whose required sections all appear as headings, such as Scope and Rules for a policy.
+    A document written on one of the Word templates is recognized this way."""
+    from sources import plain
+    found = {plain(b["text"]).rstrip(":").lower() for b in blocks if b["kind"] == "heading"}
+    matches = []
+    for kind in kinds(root):
+        heads, required = sections(root, kind)
+        if required and all(h.lower() in found for h in required):
+            matches.append((len(required), sum(h.lower() in found for h in heads), kind))
+    return max(matches)[2] if matches else None
+
+
 def folders(rel):
     """raw/Technology/Email/doc.docx -> ("Technology", "Email"); raw/Technology/doc.docx -> ("Technology", ""); raw/doc.docx -> ("", "")."""
     parts = rel.replace("\\", "/").split("/")[1:-1]
@@ -55,7 +68,11 @@ def resolve(root, rel, doc, row, require=False):
     """The final labels for one source, and which of them were only guessed."""
     front = {k: v for k, v in (doc["front"] or {}).items() if k in FIELDS and v}
     sheet = {k: v.strip() for k, v in (row or {}).items() if k in FIELDS and v and v.strip()}
-    values = {**guess(doc["blocks"], rel), **sheet, **front}
+    guessed_values = guess(doc["blocks"], rel)
+    by_headings = kind_from_headings(root, doc["blocks"])
+    if by_headings:
+        guessed_values["type"] = by_headings
+    values = {**guessed_values, **sheet, **front}
     values = {k: " ".join(str(v).split()) for k, v in values.items() if v}
     values["department"], values["section"] = folders(rel)
     values["type"] = values.get("type", "topic").lower()

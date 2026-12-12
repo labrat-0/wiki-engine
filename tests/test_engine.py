@@ -183,7 +183,7 @@ class Engine(unittest.TestCase):
     def test_word_template(self):
         os.makedirs(self.path("source-templates"))
         subprocess.run([sys.executable, self.path("scripts", "make_templates.py")], check=True, capture_output=True)
-        with zipfile.ZipFile(self.path("source-templates", "process.docx")) as z:
+        with zipfile.ZipFile(self.path("source-templates", "process.dotx")) as z:
             parts = {n: z.read(n).decode() for n in z.namelist()}
 
         def save(answers):
@@ -200,16 +200,34 @@ class Engine(unittest.TestCase):
         save({"[Title: what this is, for example Reset a shared mailbox password]": "Reset the demo badge",
               "[One sentence: what this is and who it is for]": "Front desk staff reset a badge that stopped working.",
               "[The request, error or event that starts this task]": "A badge stops working.",
-              "[Access, tools and links needed]": "Badge console access",
-              "[One action. Screenshot directly below, in line with the text]": "Open the console",
-              "[What goes wrong, and what to do]": "Ask the front desk lead",
-              "[Links and documents this one relies on, each with a name that says what it is]": "Badge policy"})
+              "[Access, tool or information needed]": "Badge console access", "[Another one, or delete this line]": "",
+              "[Action: one thing to do. Name the button or menu exactly as it appears]": "Open the console",
+              "[Paste the screenshot for this step here, or delete this line]": "",
+              "[Warning first, if there is one: what to know before acting. Then the action]": "Select the badge and choose Reset",
+              "[A sub-step, if the action has parts, or delete this line]": "",
+              "[How to confirm it worked: what you should now see]": "The badge shows Active",
+              "[What goes wrong, and what to do about it]": "Ask the front desk lead",
+              "[Name of a document or link this one relies on]": "Badge policy"})
         self.assertTrue(self.ingest("Front desk/badge.docx"), self.said)
         head, body = self.page_for("Front desk/badge.docx").split("\n---\n", 1)
         self.assertIn('department: "Front desk"', head)
         self.assertInOrder(body, ["Front desk staff reset", "## When to Use", "A badge stops", "## Before You Start", "- Badge console",
                                   "## Steps", "1. Open the console", "## Troubleshooting", "Ask the front desk lead",
                                   "## References", "Badge policy", "- Department: Front desk"])
+
+    def test_examples_build_on_their_own_page_type(self):
+        os.makedirs(self.path("source-templates"))
+        subprocess.run([sys.executable, self.path("scripts", "make_templates.py")], check=True, capture_output=True)
+        os.makedirs(self.path("raw", "Technology"))
+        for f in os.listdir(self.path("source-templates")):
+            if f.startswith("Example"):
+                shutil.copy(self.path("source-templates", f), self.path("raw", "Technology", f))
+            kind = f.split(" - ")[1] if f.startswith("Example") else None
+            if kind:
+                self.assertTrue(self.ingest("Technology/" + f), self.said)
+                self.assertIn(f"type: {kind}", self.page_for("Technology/" + f))
+        shutil.copy(self.path("source-templates", "process.dotx"), self.path("raw", "Technology", "blank.docx"))
+        self.assertFalse(self.ingest("Technology/blank.docx"), "an unfilled template is sent back")
 
     def test_folders_become_department_and_section(self):
         self.word_document("IT/Printers/a.docx")

@@ -58,8 +58,8 @@ raw/HR/Leave requests.pdf                   ->  wiki/HR/leave-requests.md       
 **Documents you already have:** no need to change them. Titles, types and summaries are guessed from the content.
 To correct them, run `python3 wiki.py labels`, fix `labels.csv` in Excel, and run `python3 wiki.py ingest` again.
 
-**New documents:** start from the Word template for the page type in [`source-templates/`](source-templates/)
-(`process`, `system`, `policy`, `topic`). It has the headings that become the page's sections.
+**New documents:** staff start from the Word template for the page type in [`source-templates/`](source-templates/)
+(`process`, `system`, `policy`, `topic`), each with a filled-in example and [a one-page guide](source-templates/README.md) to hand out.
 After changing `templates/`, run `python3 scripts/make_templates.py`.
 
 ## Pick where you'll use it

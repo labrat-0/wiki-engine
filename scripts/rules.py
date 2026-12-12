@@ -11,6 +11,7 @@ SUPPORTED = (".docx", ".pdf", ".md", ".markdown")
 # What to tell people about files that are not read. Anything not listed gets the last line.
 ADVICE = {
     ".doc": "save it as .docx",
+    ".dotx": "it is a template: open it, fill it in, and save the new document as .docx",
     ".rtf": "save it as .docx",
     ".odt": "save it as .docx",
     ".pages": "export it as .docx",
