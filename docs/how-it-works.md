@@ -5,11 +5,11 @@ Plain Python 3.8+, no packages to install. PDFs need `pdftohtml` from poppler-ut
 ## The five steps
 
 ```
-raw/IT/Email/Reset password.docx
+raw/Technology/Email/Reset password.docx
   1. read    -> blocks in reading order     read_word.py / read_pdf.py / read_markdown.py
   2. tidy    -> header lines set aside      sources.py (tidy), rules in rules.py
   3. label   -> title, type, department     info.py
-  4. build   -> wiki/IT/Email/reset-password.md, index, Related    build.py
+  4. build   -> wiki/Technology/Email/reset-password.md, index, Related    build.py
   5. check   -> every block present, in order, or nothing is recorded   order.py, wiki.py (check)
 ```
 
@@ -60,7 +60,7 @@ Every reader turns a document into a list of blocks, so everything after step 1 
 
 ## When a document comes out wrong
 
-1. `python3 wiki.py show "raw/IT/the document.docx"` prints every block the engine read, in order, with its kind.
+1. `python3 wiki.py show "raw/Technology/the document.docx"` prints every block the engine read, in order, with its kind.
    If the blocks are wrong, the problem is in the reader. If they are right, it is in `build.py`.
 2. Fix it, then run the tests: `python3 -m unittest discover tests`.
 3. Add a test with a small made-up document that shows the problem, so it stays fixed.

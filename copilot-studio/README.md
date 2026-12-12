@@ -8,10 +8,10 @@ that sends each question to the right department.
 **How the pieces fit:**
 
 ```
-Your computer                     SharePoint                      Copilot Studio (low code)
-raw/IT/... --python3 wiki.py--> wiki-docx/IT/...  ----------> IT Wiki agent  ---+
-raw/HR/... --python3 wiki.py--> wiki-docx/HR/...  ----------> HR Wiki agent  ---+--> Help Desk Router --> Teams
-                                                              (Department directory in its instructions)
+Your computer                             SharePoint                     Copilot Studio (low code)
+raw/Technology/ --python3 wiki.py--> wiki-docx/Technology/ ---> Technology Wiki agent ---+
+raw/HR/         --python3 wiki.py--> wiki-docx/HR/         ---> HR Wiki agent         ---+--> Help Desk Router --> Teams
+                                                                      (Department directory in its instructions)
 ```
 
 The engine runs on a computer that syncs the SharePoint library; Copilot Studio never runs it. It writes Word
@@ -52,7 +52,7 @@ can use the agent can get answers from every uploaded file.
    WIKI_DOCX=1 python3 wiki.py          # Windows PowerShell: $env:WIKI_DOCX="1"; py wiki.py
    ```
 
-   `wiki-docx/` then mirrors the departments: `wiki-docx/IT/`, `wiki-docx/HR/` ...
+   `wiki-docx/` then mirrors the departments: `wiki-docx/Technology/`, `wiki-docx/HR/` ...
 2. You need a Copilot Studio license that can publish (a trial can't), and everyone using the agents needs at least
    **Read** permission on the department's `wiki-docx` folder.
 
@@ -85,17 +85,17 @@ Repeat for each department.
 
    | Field | Value |
    |---|---|
-   | **Name** (up to 42 characters) | `IT Wiki` |
-   | **Description** (up to 1,024) | `Answers IT how-to questions from the IT wiki: email, accounts, printers, laptops. Gives every step in order and names the page used.` Name what the department covers: the router uses this description to choose the agent. |
-   | **Instructions** | The whole of [`instructions.md`](instructions.md) in this folder, with every `[Department]` replaced by `IT`. |
+   | **Name** (up to 42 characters) | `Technology Wiki` |
+   | **Description** (up to 1,024) | `Answers Technology how-to questions from the Technology wiki: email, accounts, printers, laptops. Gives every step in order and names the page used.` Name what the department covers: the router uses this description to choose the agent. |
+   | **Instructions** | The whole of [`instructions.md`](instructions.md) in this folder, with every `[Department]` replaced by `Technology`. |
 
 3. **Knowledge** → **Add knowledge** → **SharePoint** (or upload, per step 3):
 
    | Field | Value |
    |---|---|
-   | **URL** | The department's Word copies: `https://[company].sharepoint.com/sites/[site]/Shared%20Documents/[folder]/wiki-docx/IT` |
-   | **Name** | `IT wiki pages` |
-   | **Description** | `The IT department's approved procedures, systems and policies. Use it for every IT question.` |
+   | **URL** | The department's Word copies: `https://[company].sharepoint.com/sites/[site]/Shared%20Documents/[folder]/wiki-docx/Technology` |
+   | **Name** | `Technology wiki pages` |
+   | **Description** | `The Technology department's approved procedures, systems and policies. Use it for every Technology question.` |
 
    Then **Add to agent**. Only that folder and its subfolders are searched, so each agent sees only its department.
    Avoid `&` in file and folder names.
@@ -152,8 +152,8 @@ match the question, so write the description as what the person wants.
 
 | Topic | Where | Trigger description | What it does |
 |---|---|---|---|
-| **Conversation Start** (system topic) | Every agent | Runs on first contact | Greets, says what the agent covers: "I answer IT questions from the IT wiki." In Teams it runs once. |
-| **Fallback** (system topic) | Department agents | Runs when the wiki has no answer | "The IT wiki doesn't cover that yet." Then offers to suggest a document (below) or go to the router. |
+| **Conversation Start** (system topic) | Every agent | Runs on first contact | Greets, says what the agent covers: "I answer Technology questions from the Technology wiki." In Teams it runs once. |
+| **Fallback** (system topic) | Department agents | Runs when the wiki has no answer | "The Technology wiki doesn't cover that yet." Then offers to suggest a document (below) or go to the router. |
 | **Suggest a document** | Department agents | "The person wants to request or suggest new documentation" | Asks what's missing, then calls the flow in step 7. |
 | **Escalate** (system topic) | Router | "talk to a person" | Gives the department's contact from the directory, or your escalation route. |
 
@@ -168,7 +168,7 @@ review → intake → raw process like any other document.
 
 1. Create the flow with the **When an agent calls the flow** trigger, inputs `Department` and `What is missing`.
 2. Add **Create file** (SharePoint) into `drafts/<Department>/`, then **Respond to the agent** with a short message
-   such as "Thanks, the IT team will review it." In its settings, **Asynchronous response** must be **Off**.
+   such as "Thanks, the Technology team will review it." In its settings, **Asynchronous response** must be **Off**.
 3. Publish the flow. It must answer within 100 seconds.
 4. In the agent: **Tools** → **Add a tool** → **Flow** → pick it → **Add and configure**, give it a clear description
    ("Records a request for missing documentation"), **Save**. Or call it from the Suggest a document topic with

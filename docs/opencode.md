@@ -28,7 +28,7 @@ OpenCode is for asking questions and running the wiki commands. Inside `opencode
 
 | Command | What it does |
 |---|---|
-| `/ingest raw/IT/onboarding.docx` | Build or rebuild that document's page |
+| `/ingest raw/Technology/onboarding.docx` | Build or rebuild that document's page |
 | `/query How do we reset MFA?` | Answer from the wiki, with sources, saved to `outputs/` |
 | `/raw` | What's waiting and what cannot be read |
 | `/lint` | Health check |

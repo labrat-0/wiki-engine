@@ -30,7 +30,7 @@ def sections(root, kind):
 
 
 def folders(rel):
-    """raw/IT/Email/doc.docx -> ("IT", "Email"); raw/IT/doc.docx -> ("IT", ""); raw/doc.docx -> ("", "")."""
+    """raw/Technology/Email/doc.docx -> ("Technology", "Email"); raw/Technology/doc.docx -> ("Technology", ""); raw/doc.docx -> ("", "")."""
     parts = rel.replace("\\", "/").split("/")[1:-1]
     return (parts[0] if parts else ""), "/".join(parts[1:])
 

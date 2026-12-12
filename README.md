@@ -49,8 +49,8 @@ To set up an agent that answers from the wiki: **[Copilot Studio](copilot-studio
 **Folders do the sorting.** Put each document in its department's folder, and optionally a section folder inside it:
 
 ```
-raw/IT/Email/Reset a password.docx   ->  wiki/IT/Email/reset-a-password.md   (department IT, section Email)
-raw/HR/Leave requests.pdf            ->  wiki/HR/leave-requests.md           (department HR)
+raw/Technology/Email/Reset a password.docx  ->  wiki/Technology/Email/reset-a-password.md  (department Technology, section Email)
+raw/HR/Leave requests.pdf                   ->  wiki/HR/leave-requests.md                  (department HR)
 ```
 
 `wiki/`, `wiki-docx/` and `wiki/index.md` follow the same folders, so each department's agent can be pointed at its own pages.
@@ -122,7 +122,7 @@ Leave it running. It watches `raw/` and builds the wiki as files arrive.
 
 ### 4. Drop in your documents
 
-Copy Word, PDF and Markdown files into `raw/`, one folder per department (`raw/IT/`, `raw/HR/`).
+Copy Word, PDF and Markdown files into `raw/`, one folder per department (`raw/Technology/`, `raw/HR/`).
 A sample file is already in `raw/Examples/`, so you'll see your first wiki page in a few seconds.
 
 ## What you can drop in
@@ -177,9 +177,9 @@ Step-by-step for your setup: [Obsidian](docs/obsidian.md) · [Notion](docs/notio
 |---|---|
 | `python3 wiki.py` | Watch `raw/` and build the wiki as files arrive (same as `watch`) |
 | `python3 wiki.py ingest` | Process everything waiting, once, then stop |
-| `python3 wiki.py ingest "raw/IT/Your Document.docx"` | Process only this file, check it, then stop; also works for re-ingestion |
+| `python3 wiki.py ingest "raw/Technology/Your Document.docx"` | Process only this file, check it, then stop; also works for re-ingestion |
 | `python3 wiki.py labels` | Write `labels.csv` (title, type, summary, tags per file) to check in Excel |
-| `python3 wiki.py show "raw/IT/Your Document.docx"` | Show how the engine reads a document, block by block |
+| `python3 wiki.py show "raw/Technology/Your Document.docx"` | Show how the engine reads a document, block by block |
 | `python3 wiki.py lint` | Health check now (the watcher also runs it weekly) |
 | `python3 wiki.py export` | Notion-ready copy with images |
 | `python3 wiki.py export --docx` | Word copies in `wiki-docx/` for Copilot Studio and Microsoft 365 Copilot |

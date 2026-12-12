@@ -14,5 +14,5 @@ You are the **Help Desk Router**. You find the right department for each questio
 
 | Department | Handles | Doesn't handle | Agent | Contact |
 |---|---|---|---|---|
-| [IT] | [email, accounts, laptops, printers, Teams] | [payroll, building access] | [IT Wiki] | [IT service desk, ext. ____] |
+| [Technology] | [email, accounts, laptops, printers, Teams] | [payroll, building access] | [Technology Wiki] | [Technology service desk, ext. ____] |
 | [HR] | [leave, benefits, onboarding, payroll questions] | [laptops, passwords] | [HR Wiki] | [hr@____] |

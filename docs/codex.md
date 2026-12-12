@@ -28,7 +28,7 @@ Codex is for asking questions and running the wiki commands. Codex has no projec
 
 | Command | What it does |
 |---|---|
-| `Run python3 wiki.py ingest "raw/IT/onboarding.docx"` | Build or rebuild that document's page |
+| `Run python3 wiki.py ingest "raw/Technology/onboarding.docx"` | Build or rebuild that document's page |
 | `Answer from the wiki, following AGENTS.md: how do we reset MFA?` | Answer with sources, saved to `outputs/` |
 | `Run python3 wiki.py status` | What's waiting and what cannot be read |
 | `Run python3 wiki.py lint and summarize it` | Health check |
