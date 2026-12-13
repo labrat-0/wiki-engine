@@ -5,7 +5,7 @@
 **Your team's knowledge, organized automatically.**<br>
 Drop Word, PDF and Markdown documents into a folder. The engine turns each one into a clean wiki page, in its original order, that people can browse and any AI agent can answer from.
 
-[Get started](#get-started-in-5-minutes) · [Guides](#pick-where-youll-use-it) · [Writing documents](#writing-documents) · [Teams agent](copilot-studio/) · [Foundry](foundry/) · [File types](#what-you-can-drop-in) · [Templates](#every-page-looks-the-same)
+[First-time guide](docs/getting-started.md) · [Get started](#get-started-in-5-minutes) · [Guides](#pick-where-youll-use-it) · [Writing documents](#writing-documents) · [Teams agent](copilot-studio/) · [Foundry](foundry/) · [File types](#what-you-can-drop-in) · [Templates](#every-page-looks-the-same)
 
 </div>
 
@@ -81,6 +81,8 @@ Same engine everywhere. Pick where your team reads the wiki, the agent you ask o
 Using something else? Any agent that can read `AGENTS.md` and run a command works.
 
 ## Get started in 5 minutes
+
+New to it? The **[first-time guide](docs/getting-started.md)** walks through everything below, step by step.
 
 **You need:** Python 3.8 or newer, and `pdftohtml` (poppler-utils) for PDFs. An AI agent is only needed to ask questions:
 [Claude Code](https://claude.com/product/claude-code), [Codex](https://developers.openai.com/codex/cli),
@@ -257,7 +259,7 @@ wiki-engine/
 ├── wiki-docx/           Word copies of the wiki (created by export --docx)
 ├── wiki.py              the engine: watch, ingest, show, labels, lint, export, status, reset, doctor
 ├── start.bat / .command / .sh   double-click to start
-├── docs/                guides for the CLI agents and readers: Claude Code, Codex, OpenCode, Copilot CLI, Obsidian, Notion, SharePoint, VS Code
+├── docs/                first-time guide, and guides for the CLI agents and readers: Claude Code, Codex, OpenCode, Copilot CLI, Obsidian, Notion, SharePoint, VS Code
 ├── scripts/             sources.py (readers), build.py (pages), order.py (checks), info.py (labels), wikilint.py, exports
 ├── source-templates/    Word templates for new documents
 ├── tests/               tests on made-up documents: python3 -m unittest discover tests
