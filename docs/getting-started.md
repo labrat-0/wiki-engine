@@ -31,6 +31,8 @@ See [Who does what](../README.md#who-does-what).
 
 1. Download the `wiki-engine` folder and put it where the wiki should live: your computer, a file share, or a
    SharePoint library synced with OneDrive.
+   Downloaded as a ZIP from GitHub, it unzips as `wiki-engine-main`. Rename it to `wiki-engine`, or anything you
+   like, such as `Team Wiki`: the name doesn't matter, as long as you open the terminal inside it.
 2. Open a terminal **in the `wiki-engine` folder** (the one with `AGENTS.md` in it).
    - Windows: open the folder in File Explorer, right-click an empty spot, **Open in Terminal**.
    - macOS: right-click the folder in Finder, **New Terminal at Folder**.

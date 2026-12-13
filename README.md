@@ -91,6 +91,7 @@ New to it? The **[first-time guide](docs/getting-started.md)** walks through eve
 ### 1. Download it
 
 Click the green **Code** button above → **Download ZIP**, and unzip it where you want the wiki to live.
+The ZIP unzips as `wiki-engine-main`. Rename it to `wiki-engine`, or anything you like, such as `Team Wiki`: the name doesn't matter, as long as you open the terminal inside it.
 Or, if you use Git:
 
 ```bash
