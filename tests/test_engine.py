@@ -249,6 +249,35 @@ class Engine(unittest.TestCase):
         self.assertIn("Pages whose document is gone", report)
         self.assertIn("raw/IT/a.docx", report)
 
+    def test_lint_lists_overlaps_old_documents_and_unanswered_questions(self):
+        os.makedirs(self.path("raw", "IT"))
+        with open(self.path("raw", "IT", "a.md"), "w") as f:
+            f.write("# Reset your email password\n\nLast reviewed: 2020-01-05\n\n## Steps\n\n1. Open the portal\n")
+        with open(self.path("raw", "IT", "b.md"), "w") as f:
+            f.write("# Reset email password\n\n## Steps\n\n1. Call the help desk\n")
+        self.assertTrue(self.ingest("IT/a.md", "IT/b.md"), self.said)
+        page = [os.path.join(dp, f) for dp, _, fs in os.walk(self.path("wiki", "IT")) for f in fs][0]
+        link = os.path.relpath(page, self.path("outputs")).replace(os.sep, "/")
+        with open(self.path("outputs", "answer.md"), "w") as f:
+            f.write(f"1. Open the portal\n\nSources: [page]({link})\n")
+        with open(self.path("outputs", "gap.md"), "w") as f:
+            f.write("The wiki doesn't cover that yet.\n")
+        self.assertEqual(self.wiki.asked("How do I reset\nmy password?", self.path("outputs", "answer.md")), 0)
+        self.assertEqual(self.wiki.asked("How do I order a laptop?", self.path("outputs", "gap.md")), 0)
+        self.assertEqual(self.wiki.asked("Anything", self.path("raw", "IT", "a.md")), 1, "answers must be in outputs/")
+        log = self.read("wiki", "log.md")
+        self.assertIn("] query | How do I reset my password?\n- answer: outputs/answer.md\n- pages: IT/", log)
+        self.assertIn("] query | How do I order a laptop?\n- answer: outputs/gap.md\n- not covered", log)
+        report = subprocess.run([sys.executable, self.path("scripts", "wikilint.py")], capture_output=True, text=True).stdout
+        overlap = report.split("## Pages that may cover the same thing")[1].split("\n## ")[0]
+        self.assertIn("similar titles", overlap)
+        old = report.split("## Documents that may be out of date")[1].split("\n## ")[0]
+        self.assertIn("- raw/IT/a.md: dated 2020-01-05", old)
+        self.assertNotIn("b.md", old)
+        gaps = report.split("## Questions the wiki could not answer")[1]
+        self.assertIn("- How do I order a laptop?", gaps)
+        self.assertNotIn("reset", gaps)
+
     def test_label_sheet(self):
         self.word_document("HR/leave.docx")
         self.wiki.labels()

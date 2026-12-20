@@ -73,6 +73,16 @@ SECTION_ALIASES = {
     "see also": "References",
 }
 
+# ---- Health check (lint) ------------------------------------------------------------------
+# Two pages may cover the same thing, so their steps or rules may disagree, when they are the same type and
+# their titles share this share of their words, or they share this many tags (folder names do not count).
+SIMILAR_TITLE = 0.6
+SIMILAR_TAGS = 3
+TITLE_STOPWORDS = {"a", "an", "and", "the", "to", "of", "for", "in", "on", "or", "with", "how", "your", "my", "is"}
+# A document whose newest date in its header lines ("Last reviewed: 2023-05-01") is older than this many days
+# is listed as possibly out of date. Documents with no date are not listed.
+OLD_AFTER_DAYS = 365
+
 # How page types are named in wiki/index.md.
 TYPE_NAMES = {"process": "Processes", "system": "Systems", "policy": "Policies", "topic": "Topics"}
 
