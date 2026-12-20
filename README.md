@@ -184,6 +184,7 @@ Step-by-step for your setup: [Obsidian](docs/obsidian.md) · [Notion](docs/notio
 | `python3 wiki.py labels` | Write `labels.csv` (title, type, summary, tags per file) to check in Excel |
 | `python3 wiki.py show "raw/Technology/Your Document.docx"` | Show how the engine reads a document, block by block |
 | `python3 wiki.py lint` | Health check now (the watcher also runs it weekly) |
+| `python3 wiki.py asked "<question>" outputs/<answer>.md` | Log an answered question in `wiki/log.md` (agents do this after `/query`) |
 | `python3 wiki.py export` | Notion-ready copy with images |
 | `python3 wiki.py export --docx` | Word copies in `wiki-docx/` for Copilot Studio and Microsoft 365 Copilot |
 | `python3 wiki.py status` | What's waiting, what cannot be read, when it last checked |
@@ -205,7 +206,9 @@ Step-by-step for your setup: [Obsidian](docs/obsidian.md) · [Notion](docs/notio
 
 Once a week (and on any `lint`), the engine checks for broken links and pictures, pages missing from the index,
 pages whose document is gone (after a folder is renamed, for example), documents never processed and files it
-cannot read. The report goes to `outputs/`. It only reports; it never deletes pages.
+cannot read. It also lists pages that may cover the same thing, so their steps or rules may disagree; documents
+whose header dates (such as "Last reviewed:") are over a year old; and questions the wiki could not answer.
+The report goes to `outputs/`. It only reports; it never deletes pages.
 
 The same check runs on GitHub on every push and every Monday (`.github/workflows/wiki-lint.yml`).
 
@@ -258,7 +261,7 @@ wiki-engine/
 ├── copilot-studio/      guide + instructions for Copilot Studio agents (department agents, router)
 ├── foundry/             guide + instructions for Foundry agents
 ├── wiki-docx/           Word copies of the wiki (created by export --docx)
-├── wiki.py              the engine: watch, ingest, show, labels, lint, export, status, reset, doctor
+├── wiki.py              the engine: watch, ingest, show, labels, lint, asked, export, status, reset, doctor
 ├── start.bat / .command / .sh   double-click to start
 ├── docs/                first-time guide, and guides for the CLI agents and readers: Claude Code, Codex, OpenCode, Copilot CLI, Obsidian, Notion, SharePoint, VS Code
 ├── scripts/             sources.py (readers), build.py (pages), order.py (checks), info.py (labels), wikilint.py, exports

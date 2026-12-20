@@ -19,7 +19,7 @@ raw/Technology/Email/Reset password.docx
 
 | File | What it does | Lines |
 |---|---|---|
-| `wiki.py` | Commands: watch, ingest, show, labels, lint, export, status, doctor | ~330 |
+| `wiki.py` | Commands: watch, ingest, show, labels, lint, asked, export, status, doctor | ~330 |
 | `scripts/rules.py` | **Every adjustable rule**, as plain lists and numbers | ~90 |
 | `scripts/sources.py` | What the readers share: the block format, picture saving, tidy, guessing labels | ~165 |
 | `scripts/read_word.py` | Word: headings, numbering, pictures, tables, links | ~365 |
@@ -55,6 +55,7 @@ Every reader turns a document into a list of blocks, so everything after step 1 
 | Treat a heading such as "How to" as the Steps section | `SECTION_ALIASES` in `rules.py` |
 | Read another file type | Add a `read_<type>.py` returning blocks, then add it to `read()` in `sources.py` and `SUPPORTED` in `rules.py` |
 | Fix how PDF tables or headings are found | The `PDF_` numbers in `rules.py`, then `layout()` in `read_pdf.py` |
+| Change when lint lists pages that may cover the same thing, or documents as out of date | `SIMILAR_TITLE`, `SIMILAR_TAGS`, `OLD_AFTER_DAYS` in `rules.py` |
 | Change page sections | `templates/*.md`, then `python3 scripts/make_templates.py` |
 | Change how pages look | `render()` and `build_page()` in `build.py` |
 

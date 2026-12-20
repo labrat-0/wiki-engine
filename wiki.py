@@ -8,6 +8,7 @@
   python3 wiki.py show "raw/HR/Leave request.docx"   # how the engine reads a document, block by block
   python3 wiki.py labels       # write labels.csv (title, type, summary, tags per file) to check in Excel
   python3 wiki.py lint         # health check
+  python3 wiki.py asked "How do I reset my password?" outputs/2026-04-02-reset-password.md   # log an answered question
   python3 wiki.py export       # plain Markdown + pictures for Notion
   python3 wiki.py export --docx  # Word copies in wiki-docx/ for SharePoint and Copilot Studio
   python3 wiki.py status       # what is waiting, what cannot be read
@@ -207,6 +208,36 @@ def lint(state):
     save_state(state)
 
 
+NOT_COVERED = re.compile(r"the wiki doesn['’]t cover that yet", re.I)
+
+
+def asked(question, answer):
+    """Log a question an agent answered, with the pages it used, in wiki/log.md. Lint lists the ones not covered."""
+    question = re.sub(r"\s+", " ", question).strip()[:200]
+    path = os.path.abspath(answer)
+    outputs = os.path.join(ROOT, "outputs")
+    if not question or not path.startswith(outputs + os.sep) or not path.endswith(".md") or not os.path.isfile(path):
+        say("usage: python3 wiki.py asked \"<question>\" outputs/<saved answer>.md (the answer must be saved first)")
+        return 1
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    used = []
+    for href in re.findall(r"\]\(([^)\s]+\.md)(?:#[^)]*)?\)", text):
+        target = os.path.normpath(os.path.join(os.path.dirname(path), urllib.parse.unquote(href)))
+        if target.startswith(WIKI + os.sep) and os.path.basename(target) not in ("index.md", "log.md"):
+            rel = os.path.relpath(target, WIKI).replace(os.sep, "/")
+            if rel not in used:
+                used.append(rel)
+    rel_answer = os.path.relpath(path, ROOT).replace(os.sep, "/")
+    lines = [f"\n## [{datetime.date.today().isoformat()}] query | {question}", f"- answer: {rel_answer}"]
+    lines.append("- not covered: the wiki has no page for this yet" if NOT_COVERED.search(text)
+                 else "- pages: " + (", ".join(used[:12]) or "none linked"))
+    with open(os.path.join(WIKI, "log.md"), "a", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    say(f"logged: {question}" + (" (not covered)" if lines[-1].startswith("- not covered") else ""))
+    return 0
+
+
 def lint_due(state):
     if not state.get("last_lint"):
         return bool(state["ingested"])
@@ -339,6 +370,8 @@ def main():
             sys.exit(1)
     elif cmd == "lint":
         lint(state)
+    elif cmd == "asked" and len(args) == 3:
+        sys.exit(asked(args[1], args[2]))
     elif cmd == "export":
         subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "docx_export.py" if "--docx" in args else "export.py")], cwd=ROOT)
     elif cmd == "status":
