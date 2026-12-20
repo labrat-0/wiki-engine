@@ -1,5 +1,7 @@
 # Wiki Index
 
-One line per page: `[Title](filename.md) - summary`. Agents update this on every ingest.
+Built by wiki.py from each page's front matter, by department and section. Do not edit it by hand.
 
-No source documents have been ingested yet.
+## Examples
+
+- [Try the wiki engine](Examples/try-the-wiki-engine.md) (process) - A sample document, so you can see a page built right away.
